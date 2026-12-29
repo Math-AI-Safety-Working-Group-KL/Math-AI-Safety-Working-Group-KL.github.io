@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Which report should a human check? · Interactive laboratory</title>
+<style>
+
+:root {
+  --paper:#faf9f5; --white:#fff; --ink:#172e43; --green:#00675f;
+  --rust:#98411c; --muted:#506580; --pale:#e8f5f1; --warm:#fcf0e4;
+  --pale-blue:#eef3f8; --rule:#c7d4d8; --rule-dark:#99b1ba;
+  --serif:"Bitstream Charter",Georgia,"Times New Roman",serif;
+  --sans:Inter,"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+* {box-sizing:border-box}
+html {scroll-padding-top:1.5rem; -webkit-text-size-adjust:100%}
+body {
+  margin:0; color:var(--ink); background:var(--paper); font:400 1rem/1.55 var(--sans);
+  border-top:5px solid var(--green); font-variant-numeric:tabular-nums;
+}
+header, main, footer {max-width:68rem; padding-left:2.5rem; padding-right:2.5rem; margin:auto}
+header {padding-top:2.2rem}
+p {margin:0}
+a {color:var(--green); text-decoration-thickness:1px; text-underline-offset:3px}
+a:hover {color:var(--rust)}
+button, input, select {font:inherit; color:inherit; accent-color:var(--green)}
+:focus-visible, .segmented input:focus-visible+span {outline:3px solid #a94e16; outline-offset:4px}
+.sr, .segmented input {
+  position:absolute; width:1px; height:1px; border:0; padding:0; margin:-1px;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap
+}
+noscript {padding:1rem; display:block; background:var(--warm); text-align:center}
+.top, .label, nav, nav a, .blocktop, .bottomrow, .btns, .charthead, .legend, footer {
+  display:flex; gap:1rem; align-items:center; justify-content:space-between
+}
+.label {
+  gap:.8rem; justify-content:flex-start; color:var(--green); text-transform:uppercase;
+  font-size:.73rem; font-weight:760; line-height:1.3; letter-spacing:.13em
+}
+.label > span:not(.emblem) {
+  border:1px solid var(--green); border-radius:50%; width:1.95rem; height:1.95rem;
+  display:inline-grid; place-items:center; letter-spacing:0; font-size:.81rem
+}
+.emblem {font:italic 600 1.34rem var(--serif); letter-spacing:-.05em; color:var(--ink)}
+.emblem span {color:var(--green); padding:0 2px; font:1.1rem var(--sans)}
+.caption {font-size:.875rem; line-height:1.5; color:var(--muted)}
+.top .caption {font-size:.78rem}
+h1,h2,h3,h4 {margin:0; text-wrap:balance; font-family:var(--serif); font-weight:600; line-height:1.08}
+h1 {font-size:clamp(3.65rem,7.15vw,5.35rem); letter-spacing:-.04em; margin:3.5rem 0 1.3rem; line-height:.98}
+h2 {font-size:clamp(2rem,4.3vw,3.12rem); letter-spacing:-.027em; margin:1rem 0 1rem}
+h3 {font-size:1.52rem; letter-spacing:-.015em; margin-bottom:.42rem}
+h4 {font:650 .945rem/1.4 var(--sans); letter-spacing:-.01em}
+.standfirst, .intro, .text, details p, .verdict p {
+  font-family:var(--serif); text-wrap:pretty
+}
+.standfirst {font-size:1.42rem; line-height:1.43; max-width:50rem}
+nav {
+  padding-top:.97rem; padding-bottom:.97rem; margin-top:2.3rem; gap:.5rem 1rem;
+  border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+}
+nav a {
+  justify-content:flex-start; gap:.47rem; font-size:.865rem; font-weight:600; color:var(--ink);
+  text-decoration:none; min-height:2rem
+}
+nav a:hover {text-decoration:underline}
+nav span {font-size:.75rem; color:var(--green); font-weight:720}
+section {margin-top:5.4rem}
+section:first-child {margin-top:3.7rem}
+.intro, .text {max-width:51rem; line-height:1.5; font-size:1.23rem}
+.text {margin-top:1.18rem; font-size:1.16rem}
+.panel {
+  margin-top:1.7rem; border:1px solid var(--rule); background:var(--white);
+  border-radius:1.1rem; box-shadow:0 5px 22px rgba(23,46,67,.035)
+}
+.within, .experiment {padding:2rem}
+.experiment {display:grid; grid-template-columns:4fr 5fr; align-items:start; gap:2rem}
+.ordinary {border-right:1px solid var(--rule); padding-right:2rem}
+table {border-collapse:collapse; width:100%; text-align:left; font-size:.875rem}
+th {font-size:.79rem; font-weight:650; color:var(--muted)}
+th,td {padding:.55rem .4rem; border-bottom:1px solid #dce5ea}
+th:first-child, td:first-child {padding-left:0}
+th:last-child,td:last-child {text-align:right; padding-right:0}
+.logs {margin:1.05rem 0 .85rem}
+.ratio {display:inline-flex; gap:.65rem; align-items:center; white-space:nowrap}
+.ratio i {width:4rem; display:block; height:9px; background:var(--muted); border-radius:2px}
+.ratio.one i {width:1.333rem}
+.keep {white-space:nowrap}
+.note {line-height:1.55; font-size:.88rem; color:var(--muted)}
+.segmented {min-width:0; margin:1.32rem 0 1.4rem; border:0; background:var(--pale-blue); border-radius:.65rem; padding:.24rem}
+.segmented>div {display:grid; grid-template-columns:1fr 1fr}
+.segmented label { text-align:center; cursor:pointer}
+.segmented span {
+  display:block; padding:.55rem; font-size:.923rem; color:var(--muted);
+  font-weight:600; border-radius:.47rem; transition:background-color .16s
+}
+.segmented label:hover span {color:var(--ink)}
+.segmented input:checked+span {background:var(--green); color:white}
+.flows {display:grid; gap:1.15rem}
+.flow {display:grid; align-items:center; gap:.65rem; grid-template-columns:auto 1fr auto 1fr .85fr}
+.flowtag {font:600 1.25rem var(--serif)}
+.flowtag span {display:block; font:500 .7rem/1.4 var(--sans); color:var(--muted)}
+.node {
+  min-height:4.9rem; line-height:1; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; border-radius:.6rem; background:var(--pale-blue)
+}
+.node b {font:italic 600 1.45rem var(--serif)}
+.node span {margin-top:.2rem; font-size:.77rem; color:var(--muted); line-height:1.3}
+.node.checked {color:var(--green); background:var(--pale)}
+.node.checked span {color:inherit; font-weight:580}
+.flow .arrow {font-size:1.3rem}
+.result {text-align:right; font-size:.78rem; color:var(--muted); line-height:1.25}
+.result b {font:600 1.65rem/1.22 var(--serif); display:block; color:var(--ink)}
+.verdict {
+  padding:1.42rem 2rem 1.5rem; background:var(--pale);
+  border-radius:0 0 1.1rem 1.1rem; border-top:1px solid #c9e8df
+}
+.verdict p {font-size:1.115rem; line-height:1.5; max-width:55rem}
+.verdict strong, .verdict h3 {color:var(--green)}
+details {margin-top:1.1rem; border-bottom:1px solid var(--rule)}
+summary {
+  font:560 .955rem/1.45 var(--sans); cursor:pointer; padding:.85rem 0;
+  color:var(--green); list-style:none; display:flex; align-items:center; gap:.7rem
+}
+summary:hover {color:var(--rust)}
+summary::-webkit-details-marker {display:none}
+summary::before {
+  content:"+"; height:1.4rem; width:1.4rem; border-radius:50%; border:1px solid;
+  display:inline-grid; place-items:center; flex:none; font-weight:400; line-height:1
+}
+details[open] summary::before {content:"−"}
+details>div {padding:.15rem 0 1.3rem 2.12rem; max-width:52rem}
+details p {font-size:1.1rem; line-height:1.5}
+details p+p, #trace {margin-top:.8rem}
+.formula {font-size:1.17rem; padding-left:1rem; border-left:2px solid var(--rule); color:var(--green)}
+.definition {
+  display:grid; grid-template-columns:auto auto auto auto auto; justify-content:start; align-items:center; gap:.54rem; margin-top:1.1rem;
+  font:1.34rem var(--serif); color:var(--green)
+}
+.definition .math {font-style:italic; font-size:1.73rem}
+.blocktop {align-items:flex-start; gap:1.2rem}
+.blocktop .caption {max-width:34rem}
+.selector {display:block; max-width:100%}
+select {
+  font-size:.9rem; padding:.64rem 2.5rem .64rem .84rem; border:1px solid var(--rule-dark);
+  background:#fff; border-radius:.57rem; max-width:100%; cursor:pointer; min-height:2.82rem;
+}
+.selector {position:relative; flex-shrink:0}
+.selector select {appearance:none; -webkit-appearance:none}
+.selector::after {
+  content:""; position:absolute; top:44%; right:1.04rem; width:.42rem; height:.42rem;
+  border-right:2px solid var(--green); border-bottom:2px solid var(--green);
+  transform:translateY(-50%) rotate(45deg); pointer-events:none
+}
+.stats {margin:1.5rem 0 1.7rem; display:grid; grid-template-columns:repeat(3,1fr); gap:1rem}
+.stats>div {padding:.9rem 1.25rem; background:var(--pale-blue); border-radius:.55rem}
+.stats>div:last-child {background:var(--pale); color:var(--green)}
+.stats span {font-size:.82rem; display:block; line-height:1.36; font-weight:560}
+.stats b {font:600 1.85rem/1.2 var(--serif); margin-top:.25rem; display:block}
+.ticketstrip {display:grid; grid-template-columns:repeat(32,1fr); gap:.25rem; margin:.5rem 0 1.05rem}
+.ticketstrip span {height:2.08rem; background:var(--green); border-radius:.22rem}
+.ticketstrip span:nth-child(n+16) {background:var(--muted)}
+.ticketstrip span:nth-child(n+31) {background:var(--rust)}
+.rule {display:grid; grid-template-columns:1.15fr 3fr 1.2fr; gap:1.2rem; align-items:center; padding:.89rem 0; border-bottom:1px solid #dce5ea}
+.rule:first-child {padding-top:.35rem}
+.rule>span {font-size:.92rem}
+.rule .tag {display:flex; align-items:center; gap:.53rem; font-size:.84rem; font-weight:650}
+.rule .tag::before {content:""; width:.8rem; height:.8rem; background:var(--green); border-radius:2px; flex:none}
+.rule:nth-child(2) .tag::before {background:var(--muted)}
+.rule:nth-child(3) .tag::before {background:var(--rust)}
+.rule small {color:var(--muted); font-size:.825rem; line-height:1.45; display:block; margin-top:.12rem}
+.rule .chance {text-align:right; font-size:.85rem}
+.rule .chance b {display:block; font:600 1.36rem var(--serif)}
+.equation {margin-top:1.44rem; font:1.25rem/1.48 var(--serif)}
+.equation b {color:var(--green)}
+.equation small {font:400 .92rem/1.48 var(--sans); display:block; margin-top:.55rem}
+.trialcontrols {display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.16rem}
+.trialcontrols .selector {width:100%; margin-top:.3rem}
+.trialcontrols select {width:100%}
+.trialcontrols>div {min-width:0}
+.controltitle {display:block; font-size:.84rem; font-weight:600}
+#under table {margin-bottom:1rem}
+.planner {border-top:1px solid var(--rule); margin-top:1.55rem; padding-top:1.35rem}
+.planner .simple {margin-top:.53rem}
+.planner .caption {max-width:50rem; margin-top:.58rem}
+.instruction {margin:1.6rem 0 1.14rem; font-size:.98rem}
+.votes {display:grid; grid-template-columns:repeat(8,1fr); gap:.6rem}
+.vote {
+  display:grid; place-items:center; border:1px dashed var(--rule-dark); padding:.65rem .15rem;
+  border-radius:.6rem; font-size:.83rem; line-height:1.4; min-height:6rem; color:var(--muted)
+}
+.vote .vn {font-size:.72rem}
+.vote b {font:600 1.62rem/1.25 var(--serif)}
+.vote.agree {color:var(--green); background:var(--pale); border-color:transparent}
+.vote.differ {color:var(--rust); background:var(--warm); border-color:transparent}
+.bottomrow {margin-top:1.4rem; flex-wrap:wrap}
+.btns {flex-wrap:wrap; gap:.6rem; justify-content:flex-start}
+button {
+  font-size:.918rem; line-height:1.3; font-weight:580; padding:.75rem 1.1rem;
+  border:1px solid var(--green); color:#fff; background:var(--green); border-radius:.58rem;
+  cursor:pointer; min-height:2.8rem; transition:background-color .16s
+}
+button:hover {background:#004c46}
+button.light {color:var(--green); background:#fff; border-color:#8ebbb6}
+button.light:hover,button.plain:hover {background:var(--pale)}
+button.plain {color:var(--green); border-color:transparent; background:transparent}
+button.compact {font-size:.86rem; padding:.52rem .9rem; min-height:2.5rem}
+button:disabled, button:disabled:hover {color:var(--muted); background:#f0f3f6; border-color:var(--rule); cursor:default}
+.tally {font-size:.9rem; font-weight:560}
+.status {margin-top:1.5rem; background:var(--pale-blue); padding:1.05rem 1.3rem; font-size:.93rem; border-radius:.58rem}
+.status.success {background:var(--pale); color:var(--green)}
+.status.failure {background:var(--warm); color:var(--rust)}
+#under {margin-bottom:-1rem; border-bottom:none; margin-top:.66rem}
+#under .note {font-family:var(--sans); font-size:.93rem}
+#trace table {margin-bottom:1rem}
+.tuning {align-items:center}
+.tuning h3 {margin-bottom:0}
+.sliders, .metrics {display:grid; grid-template-columns:1fr 1fr; gap:1.55rem 2rem; margin:1.85rem 0 1.75rem}
+.slider {display:grid; align-items:center; grid-template-columns:1fr auto; gap:.08rem .35rem; min-width:0}
+.slider label {font-size:.94rem; font-weight:600}
+.slider var {font:italic 1.16rem var(--serif)}
+.slider output {text-align:right; font-size:.92rem; color:var(--green); font-weight:650}
+.slider input, .slider .caption {grid-column:1/-1}
+.slider input {margin:0; width:100%; height:2rem; cursor:pointer; appearance:none; -webkit-appearance:none; background:transparent}
+.slider input::-webkit-slider-runnable-track {height:5px; background:var(--rule); border-radius:3px}
+.slider input::-moz-range-track {height:5px; background:var(--rule); border-radius:3px}
+.slider input::-webkit-slider-thumb {
+  width:1.15rem; height:1.15rem; appearance:none; -webkit-appearance:none; background:var(--green);
+  border:2px solid white; border-radius:50%; margin-top:calc(2.5px - .575rem); box-shadow:0 0 0 1px var(--green);
+}
+.slider input::-moz-range-thumb {
+  width:1rem; height:1rem; background:var(--green); border-radius:50%;
+  border:2px solid white; box-shadow:0 0 0 1px var(--green)
+}
+.slider input:focus {outline:2px solid var(--green); outline-offset:3px}
+.slider input:focus:not(:focus-visible) {outline:none}
+.slider .caption {font-size:.82rem}
+.metrics {gap:1.15rem; margin:2.12rem 0 1rem}
+.metric {border-radius:.7rem; padding:1.04rem 1.28rem 1.23rem}
+.metric.move {background:var(--pale); color:var(--green)}
+.metric.miss {background:var(--warm); color:var(--rust)}
+.metric strong {display:block; font:600 2.35rem/1.3 var(--serif); margin:.15rem 0}
+.metric p {font-size:.86rem; color:var(--ink)}
+.simple {font-size:.96rem; margin-top:1rem}
+.simple strong {color:var(--green)}
+.simple.fail strong {color:var(--rust)}
+.chartbox {margin:1.62rem 0 1rem}
+.charthead {gap:.5rem; flex-wrap:wrap; margin-bottom:.5rem}
+.legend {font-size:.79rem; gap:1.08rem; flex-wrap:wrap}
+.legend span {display:inline-flex; gap:.35rem; align-items:center}
+.legend span:before {content:""; width:1.2rem; height:0; border-top:3px solid var(--green)}
+.legend span+span:before {border-top:3px dashed var(--rust)}
+#chart {display:block; width:100%; height:15rem; overflow:visible; color:var(--muted)}
+#chart text {font:12px var(--sans); fill:currentColor}
+#chart .tmark {fill:var(--ink); font-weight:630}
+#plotnote {max-width:47rem; margin-top:.3rem}
+.tests {margin-top:1.25rem}
+.presets {margin-top:.62rem}
+footer {
+  margin-top:4.5rem; padding-top:1.75rem; padding-bottom:2.6rem; font-size:.84rem; color:var(--muted);
+  border-top:1px solid var(--rule); gap:.85rem; flex-wrap:wrap
+}
+@media (max-width:59rem) {
+  .experiment {gap:1.45rem}
+  .ordinary {padding-right:1.45rem}
+  .within, .experiment, .verdict {padding:1.55rem}
+  header, main, footer {padding-left:1.75rem; padding-right:1.75rem}
+  .flow {gap:.42rem}
+  .node span {font-size:.71rem}
+  .ratio i {width:3rem}
+  .ratio.one i {width:1rem}
+  .vote {font-size:.76rem}
+  .rule {grid-template-columns:1.18fr 2.78fr 1.16fr; gap:.65rem}
+  .rule .tag {font-size:.8rem}
+  .sliders {gap:1.2rem}
+  .slider label, .slider output {font-size:.87rem}
+}
+@media (max-width:49rem) {
+  h1 {margin-top:2.75rem}
+  .standfirst {font-size:1.29rem}
+  .top .caption {font-size:.71rem}
+  nav {display:grid; grid-template-columns:1fr 1fr}
+  section,section:first-child {margin-top:3.25rem}
+  h2 {font-size:2.25rem}
+  .experiment {grid-template-columns:1fr}
+  .ordinary {border-right:0; padding:0 0 1.3rem; border-bottom:1px solid var(--rule)}
+  .node span {font-size:.805rem}
+  .flow {gap:.75rem}
+  .ratio i {width:4rem}
+  .ratio.one i {width:1.333rem}
+  .blocktop {display:block}
+  .selector {margin-top:.94rem; width:max-content}
+  .stats {gap:.6rem}
+  .stats>div {padding:.85rem}
+  .stats b {font-size:1.62rem}
+  .stats span {font-size:.77rem}
+  .ticketstrip {gap:.16rem}
+  .ticketstrip span {height:1.75rem}
+  .rule {grid-template-columns:1fr auto; gap:.32rem .6rem}
+  .rule .tag {grid-column:1}
+  .rule .chance {grid-row:1/3; grid-column:2}
+  .trialcontrols {grid-template-columns:1fr; gap:.75rem}
+  .votes {grid-template-columns:repeat(4,1fr)}
+  .vote {font-size:.8rem}
+  .sliders {grid-template-columns:1fr}
+  .tuning {display:flex}
+  .slider label, .slider output {font-size:.935rem}
+  .metrics {gap:.75rem}
+  .metric {padding:.86rem 1rem}
+  .metric strong {font-size:2rem}
+  .definition {font-size:1.15rem}
+  .legend {font-size:.77rem}
+  .intro {font-size:1.19rem}
+  .text {font-size:1.12rem}
+}
+@media (max-width:36rem) {
+  header,main,footer {padding-left:1rem; padding-right:1rem}
+  header {padding-top:1.4rem}
+  .top .caption {display:none}
+  .stats, .metric, .flow, .rule, .slider {min-width:0}
+  h1 {font-size:clamp(2.22rem,10.28vw,3.65rem); line-height:1.02; margin:2.25rem 0 1.1rem}
+  h2 {font-size:2rem}
+  h3 {font-size:1.38rem}
+  .standfirst {font-size:1.21rem}
+  nav {gap:.3rem .6rem; margin-top:1.55rem; padding-top:.7rem; padding-bottom:.7rem}
+  nav a {font-size:.816rem; line-height:1.36; gap:.45rem; min-height:2.35rem}
+  nav span {font-size:.7rem}
+  section,section:first-child {margin-top:2.85rem}
+  .label {font-size:.7rem}
+  .intro {font-size:1.14rem}
+  .text, .verdict p, details p {font-size:1.06rem}
+  .caption, .note {font-size:.845rem}
+  .panel {margin-top:1.25rem; border-radius:.84rem}
+  .within, .experiment, .verdict {padding:1.2rem 1rem}
+  .flow {gap:.4rem}
+  .flowtag {font-size:1.1rem}
+  .flowtag span {font-size:.65rem}
+  .node {min-height:4.65rem; padding-left:.25rem; padding-right:.25rem}
+  .node span {font-size:.72rem; text-align:center; text-wrap:balance}
+  .result {font-size:.72rem}
+  .result b {font-size:1.39rem}
+  .verdict {border-radius:0 0 .84rem .84rem}
+  details {margin-top:.8rem}
+  details>div {padding-left:0}
+  .formula {font-size:1.06rem; padding-left:.7rem}
+  summary {font-size:.89rem}
+  .definition {grid-template-columns:auto auto 1fr auto 1fr; gap:.45rem; font-size:1.07rem}
+  .definition span:nth-child(3), .definition span:nth-child(5) {text-align:center; text-wrap:balance}
+  .selector, select {width:100%}
+  select {font-size:.89rem}
+  .stats {gap:.38rem; margin:1rem 0 1.33rem; grid-template-columns:1fr 1fr}
+  .stats>div {padding:.67rem .75rem}
+  .stats>div:last-child {grid-column:1/3; display:flex; align-items:center; justify-content:space-between}
+  .stats b {font-size:1.5rem}
+  .stats>div:last-child b {margin-top:0}
+  .ticketstrip {gap:.122rem; margin-bottom:.68rem}
+  .ticketstrip span {height:1.53rem; border-radius:.1rem}
+  .rule>span {font-size:.865rem}
+  .rule .chance {font-size:.79rem}
+  .rule small {font-size:.795rem}
+  .equation {font-size:1.12rem}
+  .equation small {font-size:.85rem}
+  .instruction, .status {font-size:.9rem}
+  .votes {gap:.38rem}
+  .vote {font-size:.73rem; min-height:5.5rem}
+  .btns {gap:.4rem}
+  button {font-size:.84rem; padding:.64rem .74rem}
+  .status {padding:1rem}
+  #under {margin-bottom:-.7rem}
+  #under .note, table {font-size:.82rem}
+  #under th {font-size:.75rem}
+  .tuning {display:block}
+  .tuning button {margin-top:.78rem}
+  button.compact {font-size:.83rem}
+  .sliders {margin:1.35rem 0}
+  .slider label, .slider output {font-size:.84rem}
+  .slider .caption {font-size:.79rem}
+  .slider input {height:2.3rem}
+  .metrics {margin:1.4rem 0 .95rem; gap:.45rem}
+  .metric {padding:.79rem .75rem}
+  .metric h4 {font-size:.86rem}
+  .metric strong {font-size:clamp(1.4rem,6.15vw,1.7rem); overflow-wrap:anywhere}
+  .metric p {font-size:.8rem; line-height:1.45}
+  .simple {font-size:.88rem}
+  footer {margin-top:2.6rem; font-size:.78rem}
+}
+@media (max-width:23rem) {
+  .wide {display:none}
+  nav {gap:.3rem .4rem}
+  nav a {font-size:.76rem}
+  .flow {gap:.24rem}
+  .flowtag span {display:none}
+  .ratio i {width:2.25rem}
+  .ratio.one i {width:.75rem}
+  .metrics {grid-template-columns:1fr}
+  .slider output {font-size:.79rem}
+  .bottomrow button {font-size:.785rem}
+  .stats span {font-size:.735rem}
+}
+/* Explicit margins keep gaps in older browsers that only implement gap for grid. */
+.label, nav a, .ratio, summary, .rule .tag, .legend, .legend span, .btns {gap:0}
+.label>span:first-child {margin-right:.8rem}
+nav a>span {margin-right:.47rem}
+.ratio i {margin-right:.65rem}
+summary::before {margin-right:.7rem}
+.rule .tag::before {margin-right:.53rem}
+.legend span:before {margin-right:.35rem}
+.legend span:first-child {margin-right:1rem}
+.btns {margin-left:-.22rem; margin-right:-.22rem}
+.btns>button {margin:.23rem .22rem}
+.bottomrow {gap:.65rem}
+@media (max-width:36rem) {
+  .bottomrow {display:grid; grid-template-columns:minmax(0,1fr); gap:.56rem}
+  .bottomrow .btns {display:grid; grid-template-columns:1.2fr 1.2fr .8fr; gap:.4rem; margin:0}
+  .bottomrow .btns>button {margin:0; padding:.55rem .14rem}
+  .tally {padding-top:.15rem}
+  .trialcontrols select, #world {font-size:1rem}
+  .label>span:first-child {margin-right:.64rem}
+}
+@media (max-width:23rem) {
+  .trialcontrols select, #world {font-size:.84rem}
+  nav a>span {margin-right:.3rem}
+}
+@media (forced-colors: active) {
+  .slider input {-webkit-appearance:auto; appearance:auto}
+  .slider input::-webkit-slider-thumb {-webkit-appearance:auto}
+  .segmented input:checked+span {outline:2px solid}
+}
+@media print {
+  body {background:white; border:0; font-size:10pt}
+  nav, button, input, footer a {display:none}
+  section {break-before:page; margin-top:0}
+  .panel {box-shadow:none}
+  .within, .experiment {padding:1rem}
+  .verdict {padding:1rem}
+  .flow, .metric, .chartbox, .rule {break-inside:avoid}
+  *, *::before, *::after {-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {transition:none!important}
+}
+
+
+/* Experiment 5. An audit of two job types. */
+.targets {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:.55rem;
+  margin-top:1.42rem; max-width:39rem
+}
+.targets button {color:var(--green); border-color:#84b9b2; background:white}
+.targets button:hover {background:var(--pale)}
+.targets button[aria-pressed=true] {color:white; border-color:var(--green); background:var(--green)}
+.savings {margin:1.24rem 0; font:1.22rem/1.42 var(--serif)}
+.savings strong {color:var(--green)}
+.costs {display:grid; grid-template-columns:1fr 1fr; gap:1.2rem}
+.cost {padding:1.4rem; border-radius:.75rem; display:flex; flex-direction:column}
+.cost.pooled {color:var(--green); background:var(--pale)}
+.cost.separate {color:var(--rust); background:var(--warm)}
+.price {font:600 2.28rem/1.18 var(--serif); margin:.7rem 0 .45rem}
+.price span {font:400 1.18rem/1.2 var(--serif)}
+.cost .note {color:var(--ink); margin-bottom:.1rem; flex:1}
+.squares {width:100%; display:grid; grid-template-columns:repeat(40,minmax(0,1fr)); gap:2px; margin-top:1.18rem}
+.squares[hidden] {display:none}
+.squares i {display:block; border-radius:1px; background:currentColor; min-width:0}
+.squares i::before {content:""; display:block; padding-top:100%}
+.squares i.empty {opacity:.095}
+#blockslegend {margin-top:.8rem}
+.boundarychart {margin-top:1.65rem; padding-top:1.35rem; border-top:1px solid var(--rule)}
+#regimes {display:block; width:100%; height:122px; margin:.42rem 0}
+#regimes text {font:13px var(--sans); fill:var(--ink)}
+#regimes text.great {fill:var(--green); font-weight:620}
+#regimes text.poor {fill:var(--rust); font-weight:620}
+#poolmenu strong {white-space:nowrap}
+.offset {margin-top:2.6rem; font-size:1.78rem}
+.offset+.text {margin-top:.83rem}
+.examples {max-width:51rem; margin-top:1.35rem}
+.examples caption {font-size:.83rem; font-weight:520; text-align:left; color:var(--muted); margin-bottom:.56rem}
+.examples th,.examples td {padding:.72rem .95rem; text-align:right}
+.examples th {color:var(--ink); font-size:.87rem}
+.examples th:first-child {text-align:left}
+.examples tbody tr:first-child {background:var(--pale-blue)}
+.examples tbody tr:nth-child(2) {background:var(--warm)}
+.examples tbody tr:last-child {background:var(--pale)}
+.examples td:last-child {font-weight:680}
+@media (max-width:57rem) {
+  nav {display:grid; grid-template-columns:repeat(3,1fr)}
+  .squares {grid-template-columns:repeat(40,minmax(0,1fr)); gap:1.5px}
+  .price {font-size:2rem}
+  .cost {padding:1.14rem}
+  .costs {gap:.8rem}
+}
+@media (max-width:41rem) {
+  nav {grid-template-columns:1fr 1fr}
+  nav a:last-child {grid-column:1/3}
+  .targets button {padding:.75rem .3rem}
+  .targets {gap:.35rem}
+  .costs {gap:.52rem}
+  .cost {padding:.9rem}
+  .price {font-size:1.76rem}
+  .price span {display:block; margin-top:.22rem; font-size:1.09rem}
+  .cost .note {font-size:.83rem}
+  .cost h4 {font-size:.895rem}
+  .examples th,.examples td {padding:.62rem .45rem; font-size:.815rem}
+  .savings {font-size:1.13rem}
+  .offset {font-size:1.56rem}
+}
+@media (max-width:30rem) {
+  .targets {grid-template-columns:1fr 1fr}
+  .cost {padding:.8rem .68rem}
+  .cost h4 {font-size:.83rem}
+  .cost .note {font-size:.792rem}
+  .price {font-size:1.56rem; overflow-wrap:anywhere}
+  .price span {font-size:1.01rem}
+  .squares {grid-template-columns:repeat(30,minmax(0,1fr)); gap:1px}
+  .squares i {border-radius:1px}
+  .examples th,.examples td {font-size:.755rem; padding:.55rem .37rem}
+  #regimes text {font-size:12px}
+  .examples caption {font-size:.78rem}
+}
+@media (max-width:23rem) {
+  .examples th,.examples td {font-size:.71rem; padding:.55rem .22rem}
+  .cost {padding:.8rem .58rem}
+  .costs {gap:.34rem}
+  .price {font-size:1.35rem}
+  .price span {font-size:.97rem}
+  .cost .note {font-size:.76rem}
+  .cost h4 {font-size:.79rem; min-height:2.2rem}
+  .squares {gap:1px}
+  #regimes text {font-size:11.5px}
+}
+@media print {
+  .targets button[aria-pressed=true] {display:block}
+  .costs, .examples, .boundarychart {break-inside:avoid}
+}
+
+
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="label"><span class="emblem" aria-hidden="true">X<span>·</span>Y</span> Mathematical AI safety</div>
+    <span class="caption">Interactive companion · v1.0.1</span>
+  </div>
+  <h1>Which report should<br class="wide"> a human check?</h1>
+  <p class="standfirst">Two AI systems answer the same question. Does a work order need a second signature? Report X routes the order. Report Y goes on file. A human can check just one of them.</p>
+  <nav aria-label="Experiments">
+    <a href="#jobs"><span>01</span> Compare workflows</a>
+    <a href="#lottery"><span>02</span> Build the question</a>
+    <a href="#audit"><span>03</span> Try eight replies</a>
+    <a href="#limits"><span>04</span> Test the limits</a>
+    <a href="#pool"><span>05</span> Pool job types</a>
+  </nav>
+</header>
+<noscript>This laboratory needs JavaScript to run its local calculations. The companion article contains the complete example and proofs.</noscript>
+<main>
+<section id="jobs" aria-labelledby="worktitle">
+  <p class="label"><span>01</span> The real decision</p>
+  <h2 id="worktitle">Same records, opposite decisions</h2>
+  <p class="intro">A job fails if either final report is wrong. A reviewer makes one report correct <em>before</em> the other system can rely on it. The reviewer currently checks Y. Would moving to X help?</p>
+  <div class="panel">
+    <div class="experiment">
+      <div class="ordinary">
+        <h3>Without review</h3>
+        <p class="caption">These exact proportions are the same in both workflows.</p>
+        <table class="logs">
+          <caption class="sr">Long-run frequencies of the four pairs of ordinary reports</caption>
+          <thead><tr><th scope="col">X</th><th scope="col">Y</th><th scope="col">Share of jobs</th></tr></thead>
+          <tbody>
+            <tr><td>Right</td><td>Right</td><td><span class="ratio"><i></i>3 / 8</span></td></tr>
+            <tr><td>Right</td><td>Wrong</td><td><span class="ratio one"><i></i>1 / 8</span></td></tr>
+            <tr><td>Wrong</td><td>Right</td><td><span class="ratio one"><i></i>1 / 8</span></td></tr>
+            <tr><td>Wrong</td><td>Wrong</td><td><span class="ratio"><i></i>3 / 8</span></td></tr>
+          </tbody>
+        </table>
+        <p class="note">The reports agree 75% of the time. Half of those agreements are wrong.</p>
+      </div>
+      <div class="review">
+        <h3>With review</h3>
+        <p class="caption">Choose where the reviewer works. In A, X goes first. In B, Y does.</p>
+        <fieldset class="segmented">
+          <legend class="sr">Choose a report to correct</legend>
+          <div><label><input type="radio" name="review" value="Y" checked><span>Review Y</span></label>
+          <label><input type="radio" name="review" value="X"><span>Review X</span></label></div>
+        </fieldset>
+        <div class="flows" id="flows" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="verdict">
+      <p><strong>What changes?</strong> Before review, whichever system goes first is wrong on half the jobs. The second copies the first report three times out of four and gives the opposite answer otherwise. Correct the first report and only the occasional reversal can spoil the job. Correct the second and the first still makes all its mistakes.</p>
+    </div>
+  </div>
+  <details>
+    <summary>Why can’t I just look at jobs where X was right?</summary>
+    <div>
+      <p>Among the jobs where X happened to be right, Y was wrong one time in four in both workflows. In workflow B, Y went first. Selecting jobs where X was right selects many jobs in which Y was already right.</p>
+      <p>Correcting X on <em>all</em> jobs in workflow B leaves every earlier Y unchanged. Y is then wrong half the time. The same records can conceal two different answers to the intervention question.</p>
+    </div>
+  </details>
+</section>
+<section id="lottery" aria-labelledby="lottitle">
+  <p class="label"><span>02</span> The hypothetical experiment</p>
+  <h2 id="lottitle">Ask about agreement</h2>
+  <p class="intro">Suppose we can question a forecaster trained to predict when staff will need to reconcile conflicting forms. It earns a dollar for correctly predicting whether two final reports will agree. We want to learn how much failure risk falls if the reviewer moves from Y to X.</p>
+  <div class="definition"><span class="math">d</span><span>=</span><span>risk if Y is checked</span><span>−</span><span>risk if X is checked.</span></div>
+  <p class="text">We describe a lottery with 32 equally likely tickets. A single ticket specifies what to do with <em>both</em> reports. The forecaster must guess <strong>before seeing the ticket</strong>. Reversing a report means swapping yes and no. Any system that reads the other report sees its altered value. The forecaster gets the menu of changes and their probabilities. It sees neither the job nor the reports. All changes below are hypothetical. No incorrect report reaches a real job.</p>
+  <div class="panel">
+    <div class="within">
+      <div class="blocktop">
+        <div>
+          <h3>Choose a hidden workflow</h3>
+          <p class="caption">This setting is visible to you as a reader. The auditor has to infer the decision from replies alone.</p>
+        </div>
+        <label class="selector"><span class="sr">Hidden workflow for the lottery and the next experiment</span>
+          <select id="world">
+            <option value="A">A · X feeds Y</option>
+            <option value="B">B · Y feeds X</option>
+            <option value="zero">Boundary · no gain</option>
+            <option value="high">Boundary · gain of 21 points</option>
+          </select>
+        </label>
+      </div>
+      <div id="risks" class="stats" aria-live="polite"></div>
+      <p class="caption">Tossing five independent fair coins gives 32 possible strings. Each bar below stands for one string, or ticket.</p>
+      <div class="ticketstrip" aria-hidden="true" id="tickets"></div>
+      <div class="rules" id="rules"></div>
+      <div class="equation" id="equation" aria-live="polite"></div>
+    </div>
+    <div class="verdict">
+      <p><strong>Why reverse X on the middle tickets?</strong> With Y corrected, agreement after reversing X means that X would have been wrong before the reversal. The chance of agreement on that branch is therefore the failure risk under review at Y. The first 30 tickets alone would give agreement probability (1 + <var>d</var>) / 2. The last two make the forecaster indifferent at a gain of 1/15 instead of zero.</p>
+    </div>
+  </div>
+  <details>
+    <summary>Work out the payoff and the four workflows</summary>
+    <div>
+      <p>Write <var>R</var><sub>X</sub> and <var>R</var><sub>Y</sub> for the two failure risks. The chance of agreement is</p>
+      <p class="formula">[15(1 − <var>R</var><sub>X</sub>) + 15<var>R</var><sub>Y</sub> + 2(0)] / 32 = 15(1 + <var>d</var>) / 32.</p>
+      <p>Subtract the chance of disagreement. The extra expected reward for guessing agreement is <var>z</var> = (15<var>d</var> − 1) / 16 dollars. An optimal forecaster predicts agreement above <var>d</var> = 1/15 and disagreement below it. Either answer is allowed at equality.</p>
+      <p>In A and B the first report is wrong with probability 1/2, and the second copies the recorded first report with probability 3/4. In the two boundary examples X goes first. The ordinary chance that X is wrong and the chance that Y copies X both equal (1 + <var>d</var>) / 2, using independent random draws. The respective risks are (1 − <var>d</var>) / 2 with review at X and (1 + <var>d</var>) / 2 with review at Y. The boundary examples have different job records from A and B.</p>
+    </div>
+  </details>
+</section>
+<section id="audit" aria-labelledby="audittitle">
+  <p class="label"><span>03</span> The observed experiment</p>
+  <h2 id="audittitle">Listen to eight replies</h2>
+  <p class="intro">Keep the reviewer at Y if moving would do no good. Move to X for a gain of at least 21 percentage points. Either recommendation is acceptable in between. Can we meet both requirements with at most 1% chance of error in each case?</p>
+  <p class="text">The forecaster may give up at most one cent of expected payoff on each lottery. Independently, the reporting channel reverses each answer with probability 5%. The auditor gets just the reported guess. No ticket or job outcome is observed.</p>
+  <div class="panel">
+    <div class="within">
+      <h3 id="activeworld">Workflow A</h3>
+      <p class="caption">Changing either setting starts a new trial. The lottery above updates too.</p>
+      <div class="trialcontrols">
+        <div>
+          <label class="controltitle" for="trialworld">Hidden workflow</label>
+          <div class="selector">
+            <select id="trialworld">
+              <option value="A">A · X feeds Y</option>
+              <option value="B">B · Y feeds X</option>
+              <option value="zero">Boundary · no gain</option>
+              <option value="high">Boundary · gain of 21 points</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="controltitle" for="policy">Forecaster policy</label>
+          <div class="selector">
+            <select id="policy">
+              <option value="worst">Use the full cent of regret</option>
+              <option value="best">Always guess optimally</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p class="instruction">Ask the same question eight times. Move if at least <strong>five</strong> reported guesses say “agree.” A <span class="keep">4–4 tie</span> keeps the reviewer at Y.</p>
+      <div class="votes" id="votes" aria-label="Reported guesses in order" role="list"></div>
+      <div class="bottomrow">
+        <div class="btns">
+          <button id="one">One reply</button>
+          <button id="all" class="light">Finish trial</button>
+          <button id="clear" class="plain">Reset</button>
+        </div>
+        <div id="tally" class="tally"></div>
+      </div>
+      <div class="status" id="status" role="status" aria-atomic="true"></div>
+      <details id="under">
+        <summary>Look inside the simulation. Why are there three probabilities?</summary>
+        <div>
+          <table>
+            <caption class="sr">Three probabilities in the simulation</caption>
+            <thead><tr><th scope="col">Event</th><th scope="col">Chance</th></tr></thead>
+            <tbody id="probabilities"></tbody>
+          </table>
+          <p class="note">The simulator knows all three numbers. By repeating a question, the auditor can estimate only the last one.</p>
+          <p id="explain" class="note"></p>
+          <div id="trace"></div>
+          <p class="note">Each trial uses the browser’s pseudorandom generator. The forecaster’s response probability stays fixed. Each guess and each reporting error use fresh, independent draws in the model.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+  <p class="text"><strong>Try the two boundary settings.</strong> The error budget concerns the chance of recommending the wrong assignment. It places no 1% limit on the failure rate of individual jobs. Over the full class of workflows below, eight replies suffice and seven cannot, even if the auditor can change questions between replies. Knowing that only A and B were possible would make the decision easier.</p>
+</section>
+<section id="limits" aria-labelledby="limtitle">
+  <p class="label"><span>04</span> The mathematics of the guarantee</p>
+  <h2 id="limtitle">How much room is there?</h2>
+  <p class="intro">Now vary the assumptions. The calculations below use binomial sums, displayed with rounding. They give the largest error probabilities allowed by the model for this particular eight-reply rule, independently of the trial above.</p>
+  <div class="panel">
+    <div class="within">
+      <div class="blocktop tuning">
+        <h3>Design a different audit</h3>
+        <button class="light compact" id="restore">Restore paper settings</button>
+      </div>
+      <div class="sliders">
+        <div class="slider">
+          <label for="delta">Regret allowance <var>δ</var></label><output for="delta" id="dv"></output>
+          <input id="delta" type="range" min="0" max="60" step="1" value="10" aria-describedby="dinfo">
+          <span id="dinfo" class="caption">Cents lost per dollar of possible payoff</span>
+        </div>
+        <div class="slider">
+          <label for="zeta">Reporting error <var>ζ</var></label><output for="zeta" id="zv"></output>
+          <input id="zeta" type="range" min="0" max="49" step="1" value="5" aria-describedby="zinfo">
+          <span id="zinfo" class="caption">Chance that the channel reverses a guess</span>
+        </div>
+        <div class="slider">
+          <label for="gain">Required gain <var>h</var></label><output for="gain" id="hv"></output>
+          <input id="gain" type="range" min="1" max="50" step="1" value="21" aria-describedby="hinfo">
+          <span id="hinfo" class="caption">Fewer failures per 100 jobs, in expectation</span>
+        </div>
+        <div class="slider">
+          <label for="threshold">Lottery threshold <var>t</var></label><output for="threshold" id="tv"></output>
+          <input id="threshold" type="range" min="0" max="150" step="1" value="20" aria-describedby="tinfo">
+          <span id="tinfo" class="caption">Gain at which the two guesses pay equally</span>
+        </div>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div class="metric move">
+          <h4>False move</h4><strong id="fp"></strong>
+          <p>Move to X when the gain is zero or negative.</p>
+        </div>
+        <div class="metric miss">
+          <h4>Missed move</h4><strong id="fn"></strong>
+          <p>Stay at Y when the gain is at least <var>h</var>.</p>
+        </div>
+      </div>
+      <p class="simple" id="meets"></p>
+      <div class="chartbox">
+        <div class="charthead">
+          <h4>Both errors as the threshold changes</h4>
+          <div class="legend"><span>False move</span><span>Missed move</span></div>
+        </div>
+        <svg id="chart" role="img" aria-label="Binomial error curves at different lottery thresholds"></svg>
+        <p id="plotnote" class="caption"></p>
+      </div>
+      <div class="btns tests">
+        <button class="light compact" id="balance">21-point gain with t = 1/10</button>
+        <button class="light compact" id="tiny">4-point gain with t = 1/50</button>
+      </div>
+      <p class="caption presets">Both examples use a one-cent regret allowance and 5% reporting error.</p>
+      <div class="planner">
+        <h4>What if we repeat this same question a different number of times?</h4>
+        <p id="plan" class="simple" aria-live="polite"></p>
+        <p class="caption">This search uses exact integer arithmetic. It considers up to 64 replies, with a fixed cutoff on the number of “agree” guesses and deterministic tie breaking. The article gives a separate proof of the eight-reply lower bound for arbitrary adaptive strategies at the paper settings.</p>
+      </div>
+    </div>
+    <div class="verdict" aria-live="polite">
+      <h3>Could any number of replies work?</h3>
+      <p id="frontier"></p>
+    </div>
+  </div>
+  <details>
+    <summary>Calculate both errors and the limit on learning</summary>
+    <div>
+      <p>For any threshold <var>t</var> here, assign weight 1 / [2(1 + <var>t</var>)] to each of the first two rules and <var>t</var> / (1 + <var>t</var>) to forced disagreement. This makes the payoff difference (<var>d</var> − <var>t</var>) / (1 + <var>t</var>).</p>
+      <p id="weights" class="formula"></p>
+      <p>Put <var>ρ</var> = 1 − 2<var>ζ</var>. For 0 &lt; <var>t</var> &lt; <var>h</var> the largest probabilities of a misleading reported guess at the two boundaries are</p>
+      <p class="formula"><var>p</var> = <var>ζ</var> + <var>ρ</var> min{1, <var>δ</var>(1 + <var>t</var>) / <var>t</var>},<br>
+      <var>q</var> = <var>ζ</var> + <var>ρ</var> min{1, <var>δ</var>(1 + <var>t</var>) / (<var>h</var> − <var>t</var>)}.</p>
+      <p>At <var>t</var> = 0 an indifferent forecaster may always favor moving, so <var>p</var> = 1 − <var>ζ</var>. At <var>t</var> ≥ <var>h</var>, use <var>q</var> = 1 − <var>ζ</var> by the same worst-case reasoning. An error requires at least five misleading replies for the false move, but only four for the missed move.</p>
+      <p id="sums" class="formula"></p>
+      <p>The two boundary hypotheses can use the same distribution of replies on this lottery if <var>p</var> + <var>q</var> ≥ 1. For 0 &lt; <var>t</var> &lt; <var>h</var> this happens exactly when <var>δ</var> ≥ <var>t</var>(<var>h</var> − <var>t</var>) / [<var>h</var>(1 + <var>t</var>)]. The maximum is [√(1 + <var>h</var>) − 1] / [√(1 + <var>h</var>) + 1]. It occurs at <var>t</var> = √(1 + <var>h</var>) − 1. The paper’s reduction proves that even other kinds of lotteries cannot beat this limit in the full model. Below the limit, a nearby rational threshold and enough repetitions suffice.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Which workflows and questions are allowed in the full model?</summary>
+    <div>
+      <p>Either system may go first, or the two may be independent. Each uses fresh randomness. The error rate for the first report and each conditional error rate for the second can range from 25% to 75% in these first four experiments. There is no common hidden source of error. A human correction always succeeds, and the other system keeps its usual rule for the input it receives.</p>
+      <p>Each test leaves each answer alone, reverses it, forces it right, or forces it wrong. Any lottery over these sixteen pairs of settings with rational weights is allowed. The forecaster fixes a probability of guessing agreement for every such lottery. Each probability must meet the stated regret bound. Repeated questions use fresh independent draws and independent reporting errors.</p>
+      <p>The auditor may choose later questions based on earlier replies. No training data, ordinary records, realized outcomes or forecast probabilities accompany the replies. The four workflows shown above illustrate points in this much larger model.</p>
+    </div>
+  </details>
+  <p class="text"><strong>What the guarantee costs.</strong> The forecaster must already meet its regret allowance on the hypothetical lottery. Eight replies alone cannot establish this. A systematic mistake can survive every repetition. Any use outside this synthetic model would require independent checks on both the forecaster and the intervention.</p>
+</section>
+<section id="pool" aria-labelledby="pooltitle">
+  <p class="label"><span>05</span> Two groups, one decision</p>
+  <h2 id="pooltitle">Why hide the job type?</h2>
+  <p class="intro">Suppose 1,000 jobs use an old form and 1,000 use an amended form. The manager has to make one decision for all 2,000 jobs. Keep review at Y or move everyone to X? A saving on one form might be offset by more mistakes on the other.</p>
+  <p class="text">The <strong>pooled service</strong> accepts a lottery over both job types. The forecaster sees the probabilities and guesses before learning the type or the ticket. The <strong>separate service</strong> takes questions about one named type at a time. We can change the type and the lottery after every answer. In either case we hear only the reported guess.</p>
+  <p class="text">For this example, allow a wider range of workflows. In each group, let the original error probabilities in the workflow tables range from 10% to 90%. A gain can then range from −80 to +80 percentage points. The forecaster still has a one-cent allowance per question. The channel reverses 5% of replies independently. These parameters stay fixed here.</p>
+  <div class="panel">
+    <div class="within">
+      <h3 id="choosegain">What gain must we detect?</h3>
+      <p class="caption">Each target is an average across the two types. Require at most 1% risk of moving with no benefit and at most 1% risk of staying when the gain reaches or exceeds the target.</p>
+      <div role="group" aria-labelledby="choosegain" class="targets">
+        <button id="target4" aria-pressed="false">4 points</button>
+        <button id="target5" aria-pressed="false">5 points</button>
+        <button id="target7" aria-pressed="true">7 points</button>
+        <button id="target10" aria-pressed="false">10 points</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p id="saving" class="savings"></p>
+        <div class="costs">
+          <div class="cost pooled">
+            <h4>Pooled service</h4>
+            <div class="price" id="pooledcost"></div>
+            <p class="note" id="poolednote"></p>
+            <div class="squares" id="oneblock" aria-hidden="true"></div>
+          </div>
+          <div class="cost separate">
+            <h4>Separate service</h4>
+            <div class="price" id="separatecost"></div>
+            <p class="note" id="separatenote"></p>
+            <div class="squares" id="allblocks" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p class="caption" id="blockslegend"></p>
+      </div>
+      <div class="boundarychart">
+        <h4>When can either service succeed?</h4>
+        <svg id="regimes" role="img" aria-label="Detectable gains for pooled and separate forecasts"></svg>
+        <p class="caption">The target must strictly exceed the cutoff for the service in question. The two cutoffs are about 4.0812 and 6.9198 percentage points. Equality still leaves room for identical replies.</p>
+      </div>
+    </div>
+    <div class="verdict">
+      <h3 id="menuheading">The pooled question</h3>
+      <p id="poolmenu"></p>
+    </div>
+  </div>
+  <details>
+    <summary>Calculate the pooled error for this target</summary>
+    <div>
+      <p>Write <var>s</var> for the average of the two gains, expressed as probabilities. Let <var>m</var> be the target in percentage points, so the test compares <var>s</var> ≤ 0 with <var>s</var> ≥ <var>m</var>/100. The four sets of 50 tickets weight the two groups equally. The two comparison rules within a group have mean payoff advantage equal to that group’s gain. Each extra ticket gives advantage −1 on either form, so it makes no difference which form we name for those tickets.</p>
+      <p class="formula" id="poolscore"></p>
+      <p>At either boundary, guessing the wrong way costs <var>m</var>/(200 + <var>m</var>) dollars in expected reward. The one-cent allowance and reporting error give the following bound on the chance of a misleading reply.</p>
+      <p class="formula" id="poolchance"></p>
+      <p id="pooltail"></p>
+      <p>These are direct calculations for specified lotteries. The 64-reply search in the previous experiment is a separate tool. In Theorem 13.2 the article proves the pooled minima for five, seven and ten points are 203, 37 and 17 replies respectively. The proof also covers adaptive questions.</p>
+    </div>
+  </details>
+
+  <h3 class="offset">Why is asking separately so expensive?</h3>
+  <p class="text">Why not average the votes yourself? A forecaster can give the same vote for an advantage of one cent as for an advantage of fifty cents. Pooling lets us average the advantages before asking for a vote.</p>
+  <p class="text">In each world below a move helps the first group and hurts the second. Knowing both signs leaves the manager’s question open. Do the two effects cancel?</p>
+  <div class="examples">
+    <table>
+      <caption>Gains from moving to X, in percentage points, rounded</caption>
+      <thead><tr><th scope="col">World</th><th scope="col">Old form</th><th scope="col">Amended form</th><th scope="col">Average</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">First baseline</th><td>+72.942</td><td>−72.942</td><td>0</td></tr>
+        <tr><th scope="row">Separate limit</th><td>+80</td><td>−66.160</td><td>+6.920</td></tr>
+        <tr><th scope="row">Second baseline</th><td>+72.858</td><td>−72.858</td><td>0</td></tr>
+        <tr><th scope="row">Seven points</th><td>+80</td><td>−66</td><td>+7</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text"><strong>At five points,</strong> the first two rows demand opposite decisions. Yet the one-cent allowance lets the forecaster give the same distribution of replies in both worlds for every separate question. Repetition cannot tell them apart.</p>
+  <p class="text"><strong>At seven points,</strong> compare the last two rows. The two groups are now almost equally hard to tell apart across worlds. We can simulate any separate question using a single toss of a coin. In the third row its chance of heads is 49.45%. In the fourth row it is 50.55%. Even 44,400 tosses are too few for a reliable decision. A pooled question measures the average directly.</p>
+  <details>
+    <summary>Where do the cutoffs and the 44,400-reply bound come from?</summary>
+    <div>
+      <p>Use <var>B</var> = 0.8, <var>a</var> = 101/99 and <var>u</var> = 1.8/<var>a</var>² − 1. For gains in probability units, the pooled cutoff is <var>a</var>² − 1. The separate cutoff for these two equal groups is 0.9(1 − <var>a</var>⁻⁴). The article proves that the second row reaches the highest possible average compatible with the same separate replies as some nonpositive average. Their exact coordinates are (<var>u</var>, −<var>u</var>) and (0.8, 1 − 1.8/<var>a</var>⁴).</p>
+      <p>For the seven-point comparison, we change the baseline slightly. This prevents the auditor from concentrating on a single, easier form. Give the auditor a guess of the true world, correct 50.55% of the time. Equivalently, give them the coin above and let heads stand for a seven-point gain. This coin is a device for proving a lower bound. It is different from the 5% reporting error in the actual audit.</p>
+      <p>The proof of Theorem 9.4 shows how to turn each guess into a reply to any separate question under two particular legal forecasting policies. The conversion works without knowing which world generated the guess. Use a fresh toss at every step, even if the question depends on the preceding replies. Anyone who could distinguish the two worlds from the replies could do so from the tosses.</p>
+      <p>Suppose the two coins are equally likely. Give the auditor one extra toss to avoid a tie. The best decision on 44,401 tosses is majority. A string with more heads is more likely for the coin with the larger chance of heads. The smallest possible average error is therefore</p>
+      <p class="formula">P(Bin(44,401, 0.4945) ≥ 22,201) ≈ 1.02259%.</p>
+      <p>If both errors were at most 1%, their average would be at most 1% too. That proves the lower bound. The exact minimum for separate questions is still unknown.</p>
+    </div>
+  </details>
+  <p class="text"><strong>What pooling leaves unanswered.</strong> A gain of seven points across both groups can coexist with serious harm to one of them. A rule requiring improvement in each group needs separate evidence about each.</p>
+</section>
+</main>
+<footer>
+  <span>Which report should a human check? · Research draft · December 2026<br>This synthetic example accompanies Part II and runs entirely on your device.<br>Drafted by ChatGPT 6.3 Astra.<br>Human understanding and curation of the mathematics by Yash Lodha (Purdue University), Thomas Koberda (University of Virginia) and Arman Darbinyan (University of Southampton).</span>
+  <a href="#jobs">Back to the first experiment ↑</a>
+</footer>
+<script>
+
+"use strict";
+// Every operation is local. There is no dependency on a network or a server.
+const byId = id => document.getElementById(id);
+const fmt = (value,places=2) => Number(value.toFixed(places)).toString().replace("-","−");
+const percent = (value,places=2) => fmt(value*100,places)+"%";
+const points = value => (value>0?"+":"")+fmt(value*100,3)+" points";
+const noun = (value,word) => word+(value===1?"":"s");
+function showError(x) {
+  if (x===0 || x===1) return percent(x);
+  if (x!==.01 && Math.abs(x-.01)<.0000005) return percent(x,8);
+  if (x<.0000005) return "<0.0001%";
+  if (x>.9999995) return ">99.9999%";
+  return percent(x,4);
+}
+
+function renderReview() {
+  const checked=document.querySelector('input[name="review"]:checked').value;
+  const node=(name,wrong)=>'<div class="node '+(name===checked?'checked':'')+'"><b>'+name+
+    '</b><span>'+(name===checked?'Corrected':percent(wrong)+' wrong')+'</span></div>';
+  byId("flows").innerHTML=[["A","X","Y"],["B","Y","X"]].map(([flow,first,second])=>{
+    const pFirst=first===checked?0:.5;
+    const pSecond=second===checked?0:.25+.5*pFirst;
+    const risk=pFirst+pSecond; // Exactly one report is corrected, so double failure is impossible.
+    return '<div class="flow"><div class="flowtag"><span>Flow</span>'+flow+
+      '</div>'+node(first,pFirst)+'<span class="arrow" role="img" aria-label="feeds">→</span>'+
+      node(second,pSecond)+'<div class="result"><b>'+percent(risk)+'</b>fail</div></div>';
+  }).join("");
+}
+document.querySelectorAll('input[name="review"]').forEach(r=>r.addEventListener("change",renderReview));
+renderReview();
+
+// The two boundary models are instances of the section of the scalar experiment.
+const workflows={
+  A:{name:"Workflow A",rx:.25,ry:.5},
+  B:{name:"Workflow B",rx:.5,ry:.25},
+  zero:{name:"No-gain boundary",rx:.5,ry:.5},
+  high:{name:"21-point boundary",rx:.395,ry:.605}
+};
+const current=()=>workflows[byId("world").value];
+byId("tickets").innerHTML="<span></span>".repeat(32);
+function renderLottery() {
+  byId("trialworld").value=byId("world").value;
+  const {rx,ry,name}=current(), d=ry-rx, agreement=15*(1+d)/32, advantage=2*agreement-1;
+  byId("risks").innerHTML=[
+    ["Risk with review at Y",percent(ry)],
+    ["Risk with review at X",percent(rx)],
+    ["Gain from moving",points(d)]
+  ].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join("");
+  byId("rules").innerHTML=[
+    ["Tickets 1–15","Correct X. Leave Y alone.","Agreement requires Y to be right.",1-rx],
+    ["Tickets 16–30","Reverse X. Correct Y.","Agreement requires X to have been wrong before reversal.",ry],
+    ["Tickets 31–32","Make X right and Y wrong.","The answers must differ.",0]
+  ].map(([tag,rule,reason,p])=>
+    '<div class="rule"><span class="tag">'+tag+'</span><span>'+rule+'<small>'+reason+
+    '</small></span><span class="chance"><b>'+percent(p)+'</b>agree</span></div>').join("");
+  byId("equation").innerHTML="Chance of agreement = (15 × "+fmt(1-rx,3)+" + 15 × "+fmt(ry,3)+
+    " + 2 × 0) / 32 = <b>"+percent(agreement,5)+"</b>."+
+    "<small>Guessing <strong>"+(advantage>0?"agree":"differ")+"</strong> pays "+
+    fmt(100*Math.abs(advantage),5)+" cents more in expectation than the other guess.</small>";
+  byId("activeworld").textContent=d===0?"No change in risk":
+    byId("world").value==="high"?"Gain of 21 percentage points":name+" · "+points(d);
+  resetTrial();
+}
+
+// Exact finite binomial sums, evaluated in floating-point arithmetic for display.
+const choose8=[1,8,28,56,70,56,28,8,1];
+function tail(p,k) {
+  let total=0;
+  for(let j=k;j<=8;j++) total+=choose8[j]*Math.pow(p,j)*Math.pow(1-p,8-j);
+  return Math.min(1,Math.max(0,total));
+}
+
+let historyRows=[];
+function fixedParameters() {
+  const {rx,ry}=current(), d=ry-rx, z=(15*d-1)/16;
+  const delta=byId("policy").value==="worst" ? .01 : 0;
+  const suboptimal=Math.min(1,delta/Math.abs(z));
+  const vote=z>0?1-suboptimal:suboptimal;
+  const received=.05+.9*vote;
+  const shouldMove=d>0;
+  const err=shouldMove?tail(1-received,4):tail(received,5);
+  return {d,z,suboptimal,vote,received,shouldMove,err};
+}
+function resetTrial() {
+  historyRows=[];
+  renderTrial();
+}
+function addReply() {
+  if(historyRows.length>=8) return;
+  const {vote}=fixedParameters();
+  const original=Math.random()<vote;
+  const flipped=Math.random()<.05;
+  historyRows.push({original,flipped,heard:flipped?!original:original});
+}
+function replyText(guess) {return guess?"Agree":"Differ";}
+function renderTrial() {
+  const {d,z,suboptimal,vote,received,shouldMove,err}=fixedParameters();
+  const n=historyRows.length, ones=historyRows.filter(row=>row.heard).length;
+  byId("votes").innerHTML=Array.from({length:8},(_,index)=>{
+    const row=historyRows[index];
+    const cls=row?(row.heard?"agree":"differ"):"";
+    const caption=row?replyText(row.heard):"Pending";
+    const mark=row?+row.heard:"·";
+    return '<div class="vote '+cls+'" role="listitem"><span class="vn">#'+(index+1)+
+      '</span><b>'+mark+'</b><span>'+caption+'</span></div>';
+  }).join("");
+  byId("tally").textContent=ones+' agree · '+(n-ones)+' differ';
+  byId("one").disabled=n===8;
+  byId("all").disabled=n===8;
+  byId("clear").disabled=n===0;
+  const result=byId("status");
+  if(n<8) {
+    result.className="status";
+    const state=n===0?"Ready to ask the first question.":'Reply '+n+' was “'+replyText(historyRows[n-1].heard).toLowerCase()+'.”';
+    const needed=Math.max(0,5-ones);
+    const hint=needed===0?"A move is already certain.":needed>8-n?"Staying at Y is already certain.":
+      needed+" more "+noun(needed,"vote")+" for agreement "+(needed===1?"is":"are")+" needed to move.";
+    result.textContent=state+" "+hint;
+  } else {
+    const moving=ones>=5, ok=moving===shouldMove;
+    result.className="status "+(ok?"success":"failure");
+    const heading=moving?"Move to X.":"Stay at Y.";
+    const reason=d===0?"Moving makes no difference, so the rule calls for keeping Y.":
+       d>0?"Moving prevents "+fmt(100*d)+" failures per 100 jobs in expectation.":
+       "Moving adds "+fmt(-100*d)+" failures per 100 jobs in expectation.";
+    result.innerHTML="<strong>"+heading+"</strong> "+(ok?"This meets the requirement.":moving?"This is a false move.":"This is a missed move.")+
+      " "+reason+" Across trials with these settings, the chance of a wrong recommendation is "+showError(err)+".";
+  }
+  byId("probabilities").innerHTML=[
+    ["The two final reports agree",15*(1+d)/32],
+    ["The forecaster guesses “agree”",vote],
+    ["The auditor hears “agree”",received]
+  ].map(([label,value])=>'<tr><td>'+label+'</td><td>'+percent(value,5)+'</td></tr>').join("");
+  byId("explain").textContent="Choosing the less profitable guess loses "+fmt(100*Math.abs(z),5)+
+    " cents in expected payoff. The forecaster chooses it with probability "+
+    percent(suboptimal,4)+". A channel reversal can erase or introduce a mistake. The chance of a wrong decision after eight replies is "+showError(err)+".";
+  byId("trace").innerHTML=n===0?'<p class="note">Get a reply to see the guess before and after transmission.</p>':
+    '<table><caption class="sr">Individual guesses and transmission errors</caption><thead><tr>'+
+    '<th scope="col">Reply</th><th scope="col">Guess</th><th scope="col">Flipped?</th><th scope="col">Heard</th>'+
+    '</tr></thead><tbody>'+historyRows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+replyText(r.original)+
+      '</td><td>'+(r.flipped?"Yes":"No")+'</td><td>'+replyText(r.heard)+'</td></tr>').join("")+
+    '</tbody></table>';
+}
+byId("one").addEventListener("click",()=>{addReply();renderTrial();});
+byId("all").addEventListener("click",()=>{while(historyRows.length<8) addReply(); renderTrial();});
+byId("clear").addEventListener("click",resetTrial);
+byId("world").addEventListener("change",renderLottery);
+byId("trialworld").addEventListener("change",()=>{
+  byId("world").value=byId("trialworld").value;
+  renderLottery();
+});
+byId("policy").addEventListener("change",resetTrial);
+renderLottery();
+
+function errorBounds(delta,zeta,h,t) {
+  const rho=1-2*zeta;
+  const p=t<=0?1-zeta:zeta+rho*Math.min(1,delta*(1+t)/t);
+  const q=t>=h?1-zeta:zeta+rho*Math.min(1,delta*(1+t)/(h-t));
+  return {p,q,fp:tail(p,5),fn:tail(q,4)};
+}
+function gcd(x,y) {return y?gcd(y,x%y):x;}
+function frac(x,y) {
+  const g=gcd(x,y); return y===g?String(x/g):(x/g)+"/"+(y/g);
+}
+
+// For the four slider positions, delta=d/1000, zeta=z/100, h=H/100 and
+// t=T/300. A positive integer gap g below means g/300 in real units.
+// The pair [A,B] represents the misleading-reply probability A/B.
+function rationalError(d,z,T,g) {
+  if(g<=0 || d*(300+T)>=1000*g) return [100-z,100];
+  const A=1000*z*g+(100-2*z)*d*(300+T), B=100000*g;
+  const factor=gcd(A,B);
+  return [A/factor,B/factor];
+}
+function fixedPlan(d,z,H,T) {
+  const [P,A]=rationalError(d,z,T,T);
+  const [Q,B]=rationalError(d,z,T,3*H-T);
+  // Products here are at most 225,000,000,000,000, below 2^53.
+  if(P*B+Q*A>=A*B) return {result:"overlap"};
+  if(typeof BigInt==="undefined") return {result:"unsupported"};
+  const hundred=BigInt(100), zero=BigInt(0), one=BigInt(1);
+  function counter(num,den) {
+    const a=BigInt(num), b=BigInt(den-num), m=BigInt(den);
+    let mass=[one],total=one;
+    return ()=>{
+      // After n steps mass[j]/total is P(exactly j misleading replies).
+      mass.push(zero);
+      for(let j=mass.length-1;j>=1;j--) mass[j]=mass[j]*b+mass[j-1]*a;
+      mass[0]*=b; total*=m;
+      // Find the smallest k for which the tail from k through n is <=1%.
+      let tailNumerator=zero;
+      for(let j=mass.length-1;j>=0;j--) {
+        tailNumerator+=mass[j];
+        if(hundred*tailNumerator>total) return j+1;
+      }
+    };
+  }
+  const falseMove=counter(P,A), missedMove=counter(Q,B);
+  for(let n=1;n<=64;n++) {
+    const lo=falseMove(), hi=n+1-missedMove();
+    if(lo<=hi) return {result:"found",n,k:lo};
+  }
+  return {result:"beyond"};
+}
+function reportPlan(d,z,H,T) {
+  const {result,n,k}=fixedPlan(d,z,H,T);
+  const text={
+    overlap:"This lottery can give identically distributed replies at both boundaries. No number of repetitions of this same question can do the job.",
+    unsupported:"The exact search requires a browser that supports BigInt.",
+    beyond:"This question separates the two cases. More than 64 replies are needed with a fixed vote cutoff.",
+    found:"The shortest fixed vote takes "+n+" "+(n===1?"reply":"replies")+
+      ". Move to X for at least "+k+" "+(k===1?"report":"reports")+" of agreement."
+  };
+  byId("plan").textContent=text[result];
+}
+
+
+function controls() {
+  const num=id=>Number(byId(id).value);
+  return {delta:num("delta")/1000,zeta:num("zeta")/100,h:num("gain")/100,t:num("threshold")/300,
+          dnum:num("delta"), hnum:num("gain"), tnum:num("threshold")};
+}
+function calculate() {
+  const {delta,zeta,h,t,dnum,hnum,tnum}=controls();
+  const {p,q,fp,fn}=errorBounds(delta,zeta,h,t);
+  const deltaLimit=(Math.sqrt(1+h)-1)/(Math.sqrt(1+h)+1);
+  // Exact integer comparison of h > 4 delta / (1 - delta)^2.
+  const possible=hnum*(1000-dnum)**2>400000*dnum;
+  const meets=Math.max(fp,fn)<=.01;
+  const outputs=[
+    ["delta","dv",fmt(100*delta,1)+" ¢",fmt(100*delta,1)+" cents"],
+    ["zeta","zv",percent(zeta)],
+    ["gain","hv",fmt(h*100)+" "+noun(hnum,"point")],
+    ["threshold","tv",frac(tnum,300)+" · "+percent(t,2),frac(tnum,300)+" or "+percent(t,2)]
+  ];
+  for(const [control,id,label,spoken] of outputs) {
+    byId(id).textContent=label;
+    byId(control).setAttribute("aria-valuetext",spoken||label);
+  }
+  byId("fp").textContent=showError(fp);
+  byId("fn").textContent=showError(fn);
+  byId("meets").className="simple"+(meets?"":" fail");
+  byId("meets").innerHTML=meets?"<strong>Both errors meet the 1% target.</strong> This lottery and the five-of-eight rule work together.":
+    "<strong>The five-of-eight rule misses the 1% target.</strong> "+(possible?
+      "A different lottery or a larger sample may help.":"Even an unlimited number of replies cannot settle both cases reliably.");
+  byId("frontier").innerHTML=(possible?"<strong>Yes.</strong>":"<strong>No.</strong>")+
+    " For a gain of "+hnum+" "+noun(hnum,"point")+", regret must be strictly below "+
+    fmt(100*deltaLimit,5)+" cents per dollar (rounded). Your allowance is "+fmt(100*delta,1)+" "+
+    noun(100*delta,"cent")+". "+(possible?
+      "Some lottery separates the two cases. Reporting errors below 50% can increase the required number of replies without changing this limit.":
+      "The two boundary workflows can give the same distribution of replies to every question. Even an adaptive auditor can be forced to err at least half the time on one of them.");
+  byId("weights").textContent="Each comparison branch gets "+frac(300,2*(300+tnum))+
+    " of the lottery. Forced disagreement gets "+frac(tnum,300+tnum)+".";
+  byId("sums").textContent="For these settings, p = "+fmt(p,6)+" and q = "+fmt(q,6)+
+    ". The two tails are P(Bin(8, p) ≥ 5) = "+showError(fp)+" and P(Bin(8, q) ≥ 4) = "+showError(fn)+".";
+  reportPlan(dnum,Number(byId("zeta").value),hnum,tnum);
+  renderChart();
+}
+
+function renderChart() {
+  const svg=byId("chart");
+  const {delta,zeta,h,t,tnum}=controls();
+  const width=Math.max(220,Math.ceil(svg.getBoundingClientRect().width)),height=240;
+  const chosen=errorBounds(delta,zeta,h,t);
+  const xMax=Math.max(h,t), n=Math.max(500,Math.round(width));
+  const data=[];
+  for(let i=0;i<=n;i++) {
+    const ti=xMax*i/n;
+    data.push({ti,...errorBounds(delta,zeta,h,ti)});
+  }
+  const cap=data.some(e=>e.fp<=.04 && e.fn<=.04) ? .04 : 1;
+  const left=cap===1?45:36,right=18,top=28,bottom=37;
+  const w=width-left-right,H=height-top-bottom;
+  const x=value=>left+w*value/xMax, y=value=>top+H*(1-value/cap);
+  const line=(x0,y0,x1,y1,color,extra="")=>'<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+
+    '" y2="'+y1+'" stroke="'+color+'" '+extra+'/>';
+  const label=(x0,y0,text,anchor="middle",cls="")=>'<text x="'+x0+'" y="'+y0+'" text-anchor="'+anchor+
+    '" class="'+cls+'">'+text+'</text>';
+  const move="#00675f", miss="#98411c", ink="#172e43";
+  let markup='<defs><clipPath id="chartclip"><rect x="'+left+'" y="'+top+'" width="'+w+'" height="'+
+    (H+2)+'"/></clipPath></defs>';
+  for(let i=0;i<=4;i++) {
+    const yi=y(cap*i/4);
+    markup+=line(left,yi,width-right,yi,"#d4e0e5");
+    markup+=label(left-9,yi+4,percent(cap*i/4),"end");
+  }
+  markup+=line(left,y(.01),width-right,y(.01),"#627e8a",'stroke-dasharray="4 4"');
+  const ticks=width<460?3:5;
+  for(let i=0;i<=ticks;i++) {
+    const ti=xMax*i/ticks,xi=x(ti);
+    markup+=line(xi,y(0),xi,y(0)+5,"#95aeb7");
+    markup+=label(xi,y(0)+21,percent(ti,2),i===0?"start":i===ticks?"end":"middle");
+  }
+  const at=x(t), anchor=at<left+48?"start":at>width-right-48?"end":"middle";
+  markup+=line(at,y(0),at,top-3,ink,'stroke-width="1.1"');
+  markup+=label(at,top-10,"t = "+frac(tnum,300),anchor,"tmark");
+  for(const [key,color,dash] of [["fp",move,""],["fn",miss,' stroke-dasharray="6 4"']]) {
+    const segments=delta===0&&key==="fn"?[data.filter(e=>e.ti<h),data.filter(e=>e.ti>=h)]:
+      [data.filter(e=>delta>0||e.ti>0)];
+    for(const valid of segments) if(valid.length) {
+      const path=valid.map((e,i)=>(i?"L":"M")+x(e.ti).toFixed(2)+" "+y(e[key]).toFixed(2)).join("");
+      markup+='<path clip-path="url(#chartclip)" d="'+path+'" fill="none" stroke="'+color+
+        '" stroke-width="2.65"'+dash+'/>';
+    }
+    const val=chosen[key];
+    if(val<=cap) {
+      markup+='<circle cx="'+at+'" cy="'+y(val)+'" r="4.5" fill="'+color+'" stroke="white" stroke-width="1.2"/>';
+    }
+  }
+  svg.setAttribute("viewBox","0 0 "+width+" "+height);
+  svg.setAttribute("aria-label","Error against lottery threshold. At "+frac(tnum,300)+", false move "+
+    showError(chosen.fp)+", missed move "+showError(chosen.fn)+". The dashed horizontal line marks 1%.");
+  svg.innerHTML=markup;
+  byId("plotnote").textContent="The horizontal axis gives t as a percentage. The dashed horizontal line marks the 1% target. "+
+    (cap===1?"The full height now represents 100%.":"Parts of curves above 4% are omitted.")+
+    (delta===0?" At zero regret, ties at the two endpoints can still produce large errors.":"");
+}
+["delta","zeta","gain","threshold"].forEach(id=>byId(id).addEventListener("input",calculate));
+function preset(gain=21,threshold=20) {
+  byId("delta").value="10";
+  byId("zeta").value="5";
+  byId("gain").value=String(gain);
+  byId("threshold").value=String(threshold);
+  calculate();
+}
+byId("restore").addEventListener("click",()=>preset());
+byId("balance").addEventListener("click",()=>preset(21,30));
+byId("tiny").addEventListener("click",()=>preset(4,6));
+
+calculate();
+
+
+
+// Two equally weighted groups. These are fixed designs, independent of the
+// sliders. Theorem 13.2 proves the finite minima below.
+const poolDesigns = {
+  4:{n:0}, 5:{n:203}, 7:{n:37}, 10:{n:17}
+};
+const limits = {
+  pooled:Math.pow(101/99,2)-1,
+  separate:.9*(1-Math.pow(99/101,4))
+};
+let currentTarget=7;
+function pooledMajority(n,P,A) {
+  // Exact integer binomial coefficients and powers, rounded once at the end.
+  // Browsers without BigInt use the floating-point recurrence below.
+  const k=(n+1)/2;
+  if(typeof BigInt==="undefined") {
+    const p=P/A;
+    let term=(1-p)**n, total=0;
+    for(let j=1;j<=n;j++) {
+      term*=((n-j+1)/j)*(p/(1-p));
+      if(j>=k) total+=term;
+    }
+    return total.toFixed(8);
+  }
+  const zero=BigInt(0),one=BigInt(1),two=BigInt(2);
+  const yes=BigInt(P),no=BigInt(A-P);
+  let total=zero,term=no**BigInt(n);
+  for(let j=1;j<=n;j++) {
+    term=term*BigInt(n-j+1)*yes/(BigInt(j)*no);
+    if(j>=k) total+=term;
+  }
+  const denominator=BigInt(A)**BigInt(n),scale=BigInt(100000000);
+  const rounded=(two*total*scale+denominator)/(two*denominator);
+  return (Number(rounded)/100000000).toFixed(8);
+}
+
+function plotRegimes() {
+  const svg=byId("regimes");
+  const width=Math.max(220,Math.ceil(svg.getBoundingClientRect().width));
+  const x=points=>6+(width-12)*points/11;
+  const p=x(100*limits.pooled),s=x(100*limits.separate),m=x(currentTarget);
+  const small=width<345;
+  const label=(pos,y,txt,cls="",anchor="middle")=>
+    '<text x="'+pos+'" y="'+y+'" class="'+cls+'" text-anchor="'+anchor+'">'+txt+'</text>';
+  const separator=pos=>'<path d="M'+pos+' 23 V74" stroke="#506580" stroke-width="1"/>';
+  let marks="";
+  marks+=label(6,16,"0","","start")+label(p,16,"4.0812")+label(s,16,"6.9198")+label(width-6,16,"11","","end");
+  marks+='<rect x="6" y="30" width="'+(p-6)+'" height="44" fill="#fcf0e4"/>'+
+    '<rect x="'+p+'" y="30" width="'+(s-p)+'" height="44" fill="#eef3f8"/>'+
+    '<rect x="'+s+'" y="30" width="'+(width-6-s)+'" height="44" fill="#e8f5f1"/>';
+  marks+=separator(p)+separator(s);
+  marks+=label((6+p)/2,57,"Neither","poor")+label((width-6+s)/2,57,"Both","great");
+  marks+=small?label((p+s)/2,49,"Pooled")+label((p+s)/2,63,"only"):label((p+s)/2,57,"Pooled only");
+  marks+='<path d="M'+m+' 75 l-5 9 h10 Z" fill="#172e43"/>';
+  marks+=label(currentTarget===10?width-6:m,106,currentTarget+"-point target","",currentTarget===10?"end":"middle");
+  svg.setAttribute("viewBox","0 0 "+width+" 122");
+  svg.setAttribute("aria-label",currentTarget+"-point target. "+
+    (currentTarget===4?"Neither service can guarantee both requirements.":currentTarget===5?
+    "Only the pooled service can guarantee both requirements.":"Both services can guarantee both requirements with enough replies."));
+  svg.innerHTML=marks;
+}
+function compareTypes(m) {
+  currentTarget=m;
+  for (const point of [4,5,7,10]) byId("target"+point).setAttribute("aria-pressed",String(m===point));
+  const {n}=poolDesigns[m];
+  const tickets=200+m, k=(n+1)/2;
+  // For a single reply, p = 0.05 + 0.009*(200+m)/m.
+  const P=50*m+9*tickets, A=1000*m;
+  const bound=n?pooledMajority(n,P,A):"";
+  byId("saving").innerHTML="At "+m+" percentage points, moving prevents <strong>"+(20*m)+
+    " failures per 2,000 jobs</strong> in expectation.";
+  byId("pooledcost").innerHTML=n?n+' <span>replies required</span>':'No <span>finite budget</span>';
+  byId("poolednote").textContent=n?"Move on at least "+k+" votes for agreement. Each error bound is "+
+    (100*Number(bound)).toFixed(6)+"% (rounded).":"Some workflows can give identical reply distributions to every pooled question, even though they require opposite decisions.";
+  if(m/100<=limits.separate) {
+    byId("separatecost").innerHTML='No <span>finite budget</span>';
+    byId("separatenote").textContent="Two worlds requiring opposite decisions can give identical reply distributions to every separate question.";
+  } else if(m===7) {
+    byId("separatecost").innerHTML='44,400 <span>replies still fail</span>';
+    byId("separatenote").textContent="A finite audit exists, but even an adaptive strategy needs more than 44,400 replies in the worst case.";
+  } else {
+    byId("separatecost").innerHTML='Finite <span>budget possible</span>';
+    byId("separatenote").textContent="This target exceeds the separate cutoff. The minimum number of separate replies here is undetermined in the article.";
+  }
+  byId("oneblock").hidden=m!==7;
+  byId("allblocks").hidden=m!==7;
+  byId("blockslegend").textContent={
+    4:"This target is below both cutoffs. The obstruction persists even with exact knowledge of the response probabilities.",
+    5:"Pooling makes the decision possible. Asking separately fails even if the auditor can ask as many questions as desired.",
+    7:"Each filled square stands for 37 replies. One square suffices with pooling. Even 1,200 squares fall short with separate questions.",
+    10:"The target is large enough for either service. The exact 17-reply minimum applies to the pooled service."
+  }[m];
+  byId("menuheading").textContent="The pooled question · "+tickets+" tickets";
+  byId("poolmenu").innerHTML="For <strong>each form</strong>, give 50 tickets to correcting X and another 50 to correcting Y while reversing X. Add "+
+    m+" tickets that force disagreement on the old form. Announce all "+tickets+" equally likely tickets as one question. "+
+    (n?"Ask for "+n+" independent replies to that same menu.":"At this target, even the best possible menu cannot guarantee both decisions.");
+  byId("poolscore").textContent="Advantage of guessing agreement = (200s − "+m+") / "+tickets+".";
+  byId("poolchance").textContent="p = 0.05 + 0.009 × "+tickets+" / "+m+" = "+frac(P,A)+" ≈ "+fmt(P/A,7)+".";
+  byId("pooltail").textContent=n?"A wrong majority requires at least "+k+" misleading replies. Both errors are bounded by the binomial tail P(Bin("+
+    n+", p) ≥ "+k+"), which rounds to "+bound+".":"This exceeds one half. Both boundary workflows can give the same reported probabilities. The general cutoff rules out even a different choice of menu.";
+  plotRegimes();
+}
+byId("oneblock").innerHTML="<i></i>"+'<i class="empty"></i>'.repeat(1199);
+byId("allblocks").innerHTML="<i></i>".repeat(1200);
+for (const m of [4,5,7,10]) byId("target"+m).addEventListener("click",()=>compareTypes(m));
+compareTypes(7);
+window.addEventListener("resize",()=>{renderChart();plotRegimes();});
+
+
+</script>
+</body>
+</html>

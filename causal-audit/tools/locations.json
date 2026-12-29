@@ -1,0 +1,1296 @@
+{
+  "audit": {
+    "tex_sha256": "4fda1f72d98fa7f0948c3b8e7e9d4685ca5d8a986e78b4412be0261011df989a",
+    "pages": 66,
+    "labels": {
+      "pg:guide": [
+        "",
+        2
+      ],
+      "pg:coin": [
+        "",
+        3
+      ],
+      "sec:coin": [
+        "1",
+        3
+      ],
+      "pg:thresholds": [
+        "1",
+        4
+      ],
+      "pg:regret": [
+        "1.1",
+        5
+      ],
+      "pg:profiles": [
+        "1.2",
+        6
+      ],
+      "sec:model": [
+        "2",
+        6
+      ],
+      "pg:answers": [
+        "2",
+        7
+      ],
+      "sec:obs": [
+        "2.1",
+        7
+      ],
+      "pg:target": [
+        "2.1",
+        8
+      ],
+      "sec:targets": [
+        "2.2",
+        8
+      ],
+      "pg:reduction": [
+        "2.2",
+        9
+      ],
+      "sec:reduction": [
+        "3",
+        9
+      ],
+      "thm:reduction": [
+        "3.1",
+        9
+      ],
+      "pg:threshold": [
+        "3",
+        10
+      ],
+      "pg:testing": [
+        "3.1",
+        11
+      ],
+      "sec:test": [
+        "3.2",
+        11
+      ],
+      "thm:test": [
+        "3.2",
+        11
+      ],
+      "pg:boundary": [
+        "3.2",
+        12
+      ],
+      "cor:boundary": [
+        "3.3",
+        12
+      ],
+      "pg:diameter": [
+        "3.3",
+        13
+      ],
+      "sec:diameter": [
+        "4",
+        13
+      ],
+      "thm:diameter": [
+        "4.1",
+        13
+      ],
+      "pg:radius": [
+        "4",
+        14
+      ],
+      "pg:risks": [
+        "4.1",
+        15
+      ],
+      "sec:risks": [
+        "5",
+        15
+      ],
+      "thm:mean": [
+        "5.1",
+        15
+      ],
+      "pg:confidence": [
+        "5",
+        16
+      ],
+      "thm:confidence": [
+        "5.2",
+        16
+      ],
+      "pg:reconstruct": [
+        "5.1",
+        17
+      ],
+      "sec:full": [
+        "6",
+        17
+      ],
+      "thm:full": [
+        "6.1",
+        17
+      ],
+      "pg:bisection": [
+        "6",
+        18
+      ],
+      "pg:review": [
+        "6.1",
+        19
+      ],
+      "sec:review": [
+        "7",
+        19
+      ],
+      "pg:logs": [
+        "7",
+        20
+      ],
+      "pg:interface": [
+        "7.1",
+        21
+      ],
+      "sec:interface": [
+        "7.2",
+        21
+      ],
+      "pg:lottery": [
+        "7.2",
+        22
+      ],
+      "sec:lottery": [
+        "7.3",
+        22
+      ],
+      "prop:comparison": [
+        "7.1",
+        22
+      ],
+      "pg:sharp": [
+        "7.3",
+        23
+      ],
+      "thm:review": [
+        "7.2",
+        23
+      ],
+      "pg:choices": [
+        "7.4",
+        24
+      ],
+      "pg:plan": [
+        "7.5",
+        25
+      ],
+      "sec:plan": [
+        "8",
+        25
+      ],
+      "pg:eight": [
+        "8",
+        26
+      ],
+      "sec:eight": [
+        "8.1",
+        26
+      ],
+      "thm:eight": [
+        "8.1",
+        26
+      ],
+      "pg:lower": [
+        "8.1",
+        27
+      ],
+      "pg:certificate": [
+        "8.2",
+        28
+      ],
+      "pg:scale": [
+        "8.3",
+        29
+      ],
+      "sec:scale": [
+        "9",
+        29
+      ],
+      "pg:allocation": [
+        "9",
+        30
+      ],
+      "thm:allocation": [
+        "9.1",
+        30
+      ],
+      "pg:safeguards": [
+        "9.1",
+        31
+      ],
+      "prop:residual": [
+        "9.2",
+        31
+      ],
+      "pg:separate": [
+        "9.2",
+        32
+      ],
+      "thm:separate": [
+        "9.3",
+        32
+      ],
+      "pg:hundred": [
+        "9.3",
+        33
+      ],
+      "thm:hundred": [
+        "9.4",
+        33
+      ],
+      "pg:many": [
+        "9.4",
+        34
+      ],
+      "prop:many": [
+        "9.5",
+        34
+      ],
+      "pg:training": [
+        "9.5",
+        35
+      ],
+      "sec:training": [
+        "10",
+        35
+      ],
+      "pg:certification": [
+        "10",
+        36
+      ],
+      "lem:fit": [
+        "10.1",
+        36
+      ],
+      "pg:fiterror": [
+        "10.1",
+        37
+      ],
+      "pg:alternatives": [
+        "10.2",
+        38
+      ],
+      "sec:alternatives": [
+        "11",
+        38
+      ],
+      "pg:drift": [
+        "11",
+        39
+      ],
+      "prop:drift": [
+        "11.1",
+        39
+      ],
+      "pg:envelope": [
+        "11.1",
+        40
+      ],
+      "sec:portfolio": [
+        "12",
+        40
+      ],
+      "lem:envelope": [
+        "12.1",
+        40
+      ],
+      "pg:vertex": [
+        "12",
+        41
+      ],
+      "prop:shares": [
+        "12.2",
+        41
+      ],
+      "pg:hundred-proof": [
+        "12.1",
+        42
+      ],
+      "pg:separate-cost": [
+        "12.2",
+        43
+      ],
+      "thm:separate-cost": [
+        "12.3",
+        43
+      ],
+      "pg:separate-rate": [
+        "12.3",
+        44
+      ],
+      "pg:many-rate": [
+        "12.4",
+        45
+      ],
+      "thm:many-cost": [
+        "12.4",
+        45
+      ],
+      "pg:multilevel": [
+        "12.5",
+        46
+      ],
+      "pg:batch": [
+        "12.6",
+        47
+      ],
+      "pg:paths": [
+        "12.7",
+        48
+      ],
+      "pg:tree": [
+        "12.8",
+        49
+      ],
+      "sec:adapt": [
+        "13",
+        49
+      ],
+      "thm:tree": [
+        "13.1",
+        49
+      ],
+      "pg:monotone": [
+        "13",
+        50
+      ],
+      "pg:chords": [
+        "13.1",
+        51
+      ],
+      "pg:brackets": [
+        "13.2",
+        52
+      ],
+      "thm:budgets": [
+        "13.2",
+        52
+      ],
+      "pg:reproducible-bounds": [
+        "13.3",
+        53
+      ],
+      "pg:adaptive": [
+        "13.4",
+        54
+      ],
+      "prop:two-switch-queries": [
+        "13.3",
+        54
+      ],
+      "pg:fixed": [
+        "13.5",
+        55
+      ],
+      "pg:gap": [
+        "13.5",
+        56
+      ],
+      "thm:gap": [
+        "13.4",
+        56
+      ],
+      "pg:affinity": [
+        "13.7",
+        57
+      ],
+      "pg:exponent": [
+        "13.8",
+        58
+      ],
+      "sec:exponent": [
+        "14",
+        58
+      ],
+      "thm:exponent": [
+        "14.1",
+        58
+      ],
+      "pg:change": [
+        "14",
+        59
+      ],
+      "pg:expected": [
+        "14.1",
+        60
+      ],
+      "sec:expmean": [
+        "15",
+        60
+      ],
+      "thm:expmean": [
+        "15.1",
+        60
+      ],
+      "pg:simulation": [
+        "15",
+        61
+      ],
+      "lem:simulation": [
+        "15.2",
+        61
+      ],
+      "pg:polynomial": [
+        "15.1",
+        62
+      ],
+      "pg:scope": [
+        "15.2",
+        63
+      ],
+      "sec:scope": [
+        "16",
+        63
+      ],
+      "pg:contributions": [
+        "16",
+        64
+      ],
+      "pg:reproducibility": [
+        "16.1",
+        65
+      ],
+      "pg:references": [
+        "16.2",
+        66
+      ]
+    },
+    "toc": [
+      [
+        "section",
+        "1",
+        3
+      ],
+      [
+        "subsection",
+        "1.1",
+        4
+      ],
+      [
+        "subsection",
+        "1.2",
+        5
+      ],
+      [
+        "section",
+        "2",
+        6
+      ],
+      [
+        "subsection",
+        "2.1",
+        7
+      ],
+      [
+        "subsection",
+        "2.2",
+        8
+      ],
+      [
+        "section",
+        "3",
+        9
+      ],
+      [
+        "subsection",
+        "3.1",
+        10
+      ],
+      [
+        "subsection",
+        "3.2",
+        11
+      ],
+      [
+        "subsection",
+        "3.3",
+        12
+      ],
+      [
+        "section",
+        "4",
+        13
+      ],
+      [
+        "subsection",
+        "4.1",
+        14
+      ],
+      [
+        "section",
+        "5",
+        15
+      ],
+      [
+        "subsection",
+        "5.1",
+        16
+      ],
+      [
+        "section",
+        "6",
+        17
+      ],
+      [
+        "subsection",
+        "6.1",
+        18
+      ],
+      [
+        "section",
+        "7",
+        19
+      ],
+      [
+        "subsection",
+        "7.1",
+        20
+      ],
+      [
+        "subsection",
+        "7.2",
+        21
+      ],
+      [
+        "subsection",
+        "7.3",
+        22
+      ],
+      [
+        "subsection",
+        "7.4",
+        23
+      ],
+      [
+        "subsection",
+        "7.5",
+        24
+      ],
+      [
+        "section",
+        "8",
+        25
+      ],
+      [
+        "subsection",
+        "8.1",
+        26
+      ],
+      [
+        "subsection",
+        "8.2",
+        27
+      ],
+      [
+        "subsection",
+        "8.3",
+        28
+      ],
+      [
+        "section",
+        "9",
+        29
+      ],
+      [
+        "subsection",
+        "9.1",
+        30
+      ],
+      [
+        "subsection",
+        "9.2",
+        31
+      ],
+      [
+        "subsection",
+        "9.3",
+        32
+      ],
+      [
+        "subsection",
+        "9.4",
+        33
+      ],
+      [
+        "subsection",
+        "9.5",
+        34
+      ],
+      [
+        "section",
+        "10",
+        35
+      ],
+      [
+        "subsection",
+        "10.1",
+        36
+      ],
+      [
+        "subsection",
+        "10.2",
+        37
+      ],
+      [
+        "section",
+        "11",
+        38
+      ],
+      [
+        "subsection",
+        "11.1",
+        39
+      ],
+      [
+        "section",
+        "12",
+        40
+      ],
+      [
+        "subsection",
+        "12.1",
+        41
+      ],
+      [
+        "subsection",
+        "12.2",
+        42
+      ],
+      [
+        "subsection",
+        "12.3",
+        43
+      ],
+      [
+        "subsection",
+        "12.4",
+        44
+      ],
+      [
+        "subsection",
+        "12.5",
+        45
+      ],
+      [
+        "subsection",
+        "12.6",
+        46
+      ],
+      [
+        "subsection",
+        "12.7",
+        47
+      ],
+      [
+        "subsection",
+        "12.8",
+        48
+      ],
+      [
+        "section",
+        "13",
+        49
+      ],
+      [
+        "subsection",
+        "13.1",
+        50
+      ],
+      [
+        "subsection",
+        "13.2",
+        51
+      ],
+      [
+        "subsection",
+        "13.3",
+        52
+      ],
+      [
+        "subsection",
+        "13.4",
+        53
+      ],
+      [
+        "subsection",
+        "13.5",
+        54
+      ],
+      [
+        "subsection",
+        "13.6",
+        55
+      ],
+      [
+        "subsection",
+        "13.7",
+        56
+      ],
+      [
+        "subsection",
+        "13.8",
+        57
+      ],
+      [
+        "section",
+        "14",
+        58
+      ],
+      [
+        "subsection",
+        "14.1",
+        59
+      ],
+      [
+        "section",
+        "15",
+        60
+      ],
+      [
+        "subsection",
+        "15.1",
+        61
+      ],
+      [
+        "subsection",
+        "15.2",
+        62
+      ],
+      [
+        "section",
+        "16",
+        63
+      ],
+      [
+        "subsection",
+        "16.1",
+        64
+      ],
+      [
+        "subsection",
+        "16.2",
+        65
+      ]
+    ]
+  },
+  "recovery": {
+    "tex_sha256": "8991e0f124851aed0e15ccbdf2b361a38aa225cdd9642f80344d2e5826c10e8c",
+    "pages": 73,
+    "labels": {
+      "main:par": [
+        "A",
+        1
+      ],
+      "sec:intro": [
+        "1",
+        3
+      ],
+      "sec:five": [
+        "1.3",
+        5
+      ],
+      "sec:machines": [
+        "1.5",
+        6
+      ],
+      "sec:experiment": [
+        "2",
+        8
+      ],
+      "sec:lottery": [
+        "2.3",
+        9
+      ],
+      "sec:observe": [
+        "2.4",
+        10
+      ],
+      "sec:loss": [
+        "2.6",
+        13
+      ],
+      "prop:lim": [
+        "2.1",
+        15
+      ],
+      "sec:results": [
+        "2.7",
+        16
+      ],
+      "main:masked": [
+        "B",
+        17
+      ],
+      "main:matrix": [
+        "C",
+        18
+      ],
+      "main:noise": [
+        "D",
+        19
+      ],
+      "main:edge": [
+        "E",
+        19
+      ],
+      "main:exact": [
+        "F",
+        20
+      ],
+      "main:volume": [
+        "G",
+        20
+      ],
+      "sec:local": [
+        "2.7",
+        21
+      ],
+      "main:indirect": [
+        "H",
+        21
+      ],
+      "sec:tools": [
+        "3",
+        22
+      ],
+      "lem:search": [
+        "3.1",
+        23
+      ],
+      "lem:testing": [
+        "3.2",
+        24
+      ],
+      "lem:packing": [
+        "3.3",
+        25
+      ],
+      "lem:intervals": [
+        "3.4",
+        25
+      ],
+      "sec:general": [
+        "4",
+        26
+      ],
+      "thm:expose": [
+        "4.1",
+        28
+      ],
+      "sec:slices": [
+        "5",
+        32
+      ],
+      "thm:slice": [
+        "5.1",
+        34
+      ],
+      "sec:refine": [
+        "5.4",
+        35
+      ],
+      "sec:kl": [
+        "5.5",
+        37
+      ],
+      "sec:parity": [
+        "6",
+        38
+      ],
+      "thm:parity": [
+        "6.1",
+        38
+      ],
+      "prop:edge": [
+        "6.2",
+        41
+      ],
+      "sec:expected": [
+        "7",
+        42
+      ],
+      "thm:unique": [
+        "7.1",
+        43
+      ],
+      "sec:sharp": [
+        "8",
+        53
+      ],
+      "thm:general": [
+        "8.1",
+        53
+      ],
+      "lem:center": [
+        "8.2",
+        56
+      ],
+      "lem:shortmixtures": [
+        "8.3",
+        58
+      ],
+      "lem:interior": [
+        "8.4",
+        60
+      ],
+      "sec:oracle": [
+        "9",
+        61
+      ],
+      "lem:ordered": [
+        "9.1",
+        63
+      ],
+      "prop:noise": [
+        "9.2",
+        64
+      ],
+      "sec:obstruction": [
+        "10",
+        66
+      ],
+      "sec:checks": [
+        "11",
+        67
+      ],
+      "sec:compare": [
+        "11.2",
+        68
+      ],
+      "app:prob": [
+        "A",
+        69
+      ],
+      "app:notation": [
+        "B",
+        72
+      ]
+    },
+    "toc": [
+      [
+        "section",
+        "1",
+        3
+      ],
+      [
+        "subsection",
+        "1.1",
+        3
+      ],
+      [
+        "subsection",
+        "1.2",
+        4
+      ],
+      [
+        "subsection",
+        "1.3",
+        5
+      ],
+      [
+        "subsection",
+        "1.4",
+        5
+      ],
+      [
+        "subsection",
+        "1.5",
+        6
+      ],
+      [
+        "subsection",
+        "1.6",
+        7
+      ],
+      [
+        "section",
+        "2",
+        8
+      ],
+      [
+        "subsection",
+        "2.1",
+        8
+      ],
+      [
+        "subsection",
+        "2.2",
+        9
+      ],
+      [
+        "subsection",
+        "2.3",
+        9
+      ],
+      [
+        "subsection",
+        "2.4",
+        10
+      ],
+      [
+        "subsection",
+        "2.5",
+        12
+      ],
+      [
+        "subsection",
+        "2.6",
+        13
+      ],
+      [
+        "subsection",
+        "2.7",
+        13
+      ],
+      [
+        "section",
+        "3",
+        22
+      ],
+      [
+        "subsection",
+        "3.1",
+        22
+      ],
+      [
+        "subsection",
+        "3.2",
+        24
+      ],
+      [
+        "subsection",
+        "3.3",
+        25
+      ],
+      [
+        "section",
+        "4",
+        26
+      ],
+      [
+        "subsection",
+        "4.1",
+        26
+      ],
+      [
+        "subsection",
+        "4.2",
+        26
+      ],
+      [
+        "subsection",
+        "4.3",
+        28
+      ],
+      [
+        "subsection",
+        "4.4",
+        30
+      ],
+      [
+        "subsection",
+        "4.5",
+        31
+      ],
+      [
+        "section",
+        "5",
+        32
+      ],
+      [
+        "subsection",
+        "5.1",
+        32
+      ],
+      [
+        "subsection",
+        "5.2",
+        33
+      ],
+      [
+        "subsection",
+        "5.3",
+        35
+      ],
+      [
+        "subsection",
+        "5.4",
+        35
+      ],
+      [
+        "subsection",
+        "5.5",
+        37
+      ],
+      [
+        "section",
+        "6",
+        38
+      ],
+      [
+        "subsection",
+        "6.1",
+        38
+      ],
+      [
+        "subsection",
+        "6.2",
+        39
+      ],
+      [
+        "subsection",
+        "6.3",
+        40
+      ],
+      [
+        "subsection",
+        "6.4",
+        41
+      ],
+      [
+        "section",
+        "7",
+        42
+      ],
+      [
+        "subsection",
+        "7.1",
+        42
+      ],
+      [
+        "subsection",
+        "7.2",
+        44
+      ],
+      [
+        "subsection",
+        "7.3",
+        44
+      ],
+      [
+        "subsection",
+        "7.4",
+        47
+      ],
+      [
+        "subsection",
+        "7.5",
+        48
+      ],
+      [
+        "subsection",
+        "7.6",
+        52
+      ],
+      [
+        "section",
+        "8",
+        53
+      ],
+      [
+        "subsection",
+        "8.1",
+        53
+      ],
+      [
+        "subsection",
+        "8.2",
+        54
+      ],
+      [
+        "subsection",
+        "8.3",
+        55
+      ],
+      [
+        "subsection",
+        "8.4",
+        57
+      ],
+      [
+        "subsection",
+        "8.5",
+        58
+      ],
+      [
+        "subsection",
+        "8.6",
+        59
+      ],
+      [
+        "section",
+        "9",
+        61
+      ],
+      [
+        "subsection",
+        "9.1",
+        61
+      ],
+      [
+        "subsection",
+        "9.2",
+        62
+      ],
+      [
+        "subsection",
+        "9.3",
+        63
+      ],
+      [
+        "subsection",
+        "9.4",
+        64
+      ],
+      [
+        "section",
+        "10",
+        66
+      ],
+      [
+        "section",
+        "11",
+        67
+      ],
+      [
+        "subsection",
+        "11.1",
+        67
+      ],
+      [
+        "subsection",
+        "11.2",
+        68
+      ],
+      [
+        "section",
+        "A",
+        69
+      ],
+      [
+        "subsection",
+        "A.1",
+        69
+      ],
+      [
+        "subsection",
+        "A.2",
+        70
+      ],
+      [
+        "section",
+        "B",
+        72
+      ]
+    ]
+  }
+}

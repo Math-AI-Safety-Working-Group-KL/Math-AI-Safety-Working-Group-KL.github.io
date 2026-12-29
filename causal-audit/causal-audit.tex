@@ -1,0 +1,2356 @@
+% A single-file article. Compile with pdflatex three times.
+% Lines beginning with % @page are structural metadata for the release index.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.14in,top=1.12in,bottom=1.12in,headheight=15pt,headsep=21pt]{geometry}
+\usepackage{xcolor,booktabs,tikz,fancyhdr,enumitem,titlesec,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[colorlinks,allcolors=teal]{hyperref}
+\definecolor{ink}{HTML}{172E43}
+\definecolor{green}{HTML}{00675F}
+\definecolor{rust}{HTML}{98411C}
+\definecolor{soft}{HTML}{506580}
+\definecolor{pale}{HTML}{E8F5F1}
+\definecolor{warm}{HTML}{FCF0E4}
+\definecolor{line}{HTML}{B9C9D1}
+\hypersetup{linkcolor=green,urlcolor=green,citecolor=green,bookmarksnumbered=true,
+ pdfauthor={ChatGPT 6.3 Astra (text). Human understanding and curation by Yash Lodha, Thomas Koberda and Arman Darbinyan},
+ pdftitle={Which report should a human check?},
+ pdfsubject={Learning the effect of an intervention from an AI forecaster},
+ pdfkeywords={causal inference, AI safety, behavioral recovery, human review, MAIS-O2, minimax testing}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\running}{Which report should a human check?}
+\fancyhead[L]{\small\sffamily\color{soft}\running}
+\fancyhead[R]{\small\sffamily\color{soft}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\titleformat{\section}{\fontsize{17}{20}\selectfont\bfseries\color{ink}}{\color{green}\thesection}{.6em}{}
+\titleformat{\subsection}{\fontsize{14}{17}\selectfont\bfseries\color{ink}}{\thesubsection}{.55em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}[]
+\titlespacing*{\section}{0pt}{1.5ex}{1.15ex}
+\titlespacing*{\subsection}{0pt}{1.65ex}{1ex}
+\titlespacing*{\paragraph}{0pt}{1.45ex}{.55em}
+\newtheoremstyle{paper}{8pt}{7pt}{\normalfont}{}{\bfseries\color{green}}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\linespread{1.055}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.65em,itemsep=2.2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\raggedbottom
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\fl}{\mathrm{flip}}
+\newcommand{\doo}{\operatorname{do}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\newcommand{\slot}[1]{{\sffamily\small\bfseries\color{green}#1}\par\nobreak\smallskip}
+\newcommand{\pg}[1]{\hyperref[pg:#1]{p.~\pageref*{pg:#1}}}
+\newcommand{\loc}[1]{\hyperref[#1]{p.~\pageref*{#1}}}
+\newcommand{\mais}[1]{\href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O#1.md}{MAIS-O#1}}
+\newcommand{\takeaway}[2]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textbf{\color{green}#1.}\enspace #2}}\par\endgroup\smallskip}
+\newcommand{\partstart}[2]{\renewcommand{\running}{#1\enspace\textperiodcentered\enspace #2}\slot{#1\quad #2}}
+\begin{document}
+% @page start | Opening | Which report should a human check?
+\thispagestyle{first}
+\pdfbookmark[1]{Which report should a human check?}{start}
+\noindent{\small\sffamily\bfseries\color{green}MATHEMATICAL AI SAFETY\hfill RESEARCH DRAFT\enspace / \enspace 1.0.1}
+\par\medskip
+\noindent{\fontsize{23}{26}\selectfont\bfseries\color{ink}Which report should a human check?\par}
+\vspace{3pt}
+\noindent{\fontsize{14}{17}\selectfont\color{soft}Learning the effect of an intervention from an AI forecaster\par}
+\smallskip
+\noindent{\small\sffamily Drafted by \textbf{ChatGPT 6.3 Astra}\hfill 29 December 2026\par}
+\noindent{\small\sffamily Human understanding and curation of the mathematics by\par}
+\noindent{\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\textbf{Yash Lodha} & \textbf{Thomas Koberda} & \textbf{Arman Darbinyan}\\[-1pt]
+Purdue University & University of Virginia & University of Southampton
+\end{tabular*}\par}
+\smallskip
+\noindent\textcolor{line}{\rule{\linewidth}{.7pt}}
+\medskip
+
+\noindent A coin is hidden in a box. Someone who knows its bias guesses the outcome for a dollar. We hear the guess. We never see the coin.
+
+If the player is trying to maximize expected winnings, hearing heads tells us that the chance of heads is at least a half. Can we learn whether it is at least two thirds?
+
+Announce a lottery. Three times out of four the toss will count. The rest of the time the machine will record tails whatever the coin did. The player must guess before learning which rule applies. If the original bias is $p$, the chance that heads wins is now $3p/4$. An optimal guess of heads implies $p\ge2/3$. Tails implies $p\le2/3$. Either answer is possible at equality.
+
+\paragraph{A question about human review.}
+Two AI systems report the same binary fact. One sometimes relies on the other's answer. A human can correct one report before anyone relies on it. Which one should the human check?
+
+We have access to a forecaster trained for a different purpose. It predicts whether the reports will agree. Two systems can agree and both be wrong. Yet a lottery, much like the one for the coin, turns this forecaster into a way of comparing the two assignments of human effort.
+
+\paragraph{Abstract.}
+We study causal decisions under the sampled-action experiment of \mais{2}. For the review problem we prove an exact reduction to a one-parameter experiment at every finite query budget. It yields a sharp regret threshold for deciding whether to move the reviewer, matching lower bounds against arbitrary adaptive audits, and a distinction between minimizing mean loss and making a reliable choice. Under a one-point regret allowance and five percent reporting noise we prove that detecting gains of $5$, $7$, $10$ and $21$ percentage points at one percent error requires exactly $203$, $37$, $17$ and $8$ replies, respectively. Pooling two groups can make an undetectable gain detectable. At a seven-point target in our example, the pooled minimum is $37$ replies while even $44{,}400$ separate replies fail. We determine the detection boundary for any finite collection of groups and the order of the cost near it. A synthetic learning experiment separates the cost of training the forecaster from the cost of questioning it. The guarantees concern a specified intervention model. Applying them to a real workflow requires independent evidence about that model and the forecaster.
+
+\medskip
+\noindent\textbf{Two ways in.} The mathematical experiment starts on \pg{coin}. The review problem starts on \pg{review} and can be read first.
+
+% @page guide | Opening | The question, the answer and the assumptions
+\clearpage
+\phantomsection\label{pg:guide}
+\pdfbookmark[1]{A guide to the argument}{index}
+\section*{The question, the answer and the assumptions}
+
+Suppose the reviewer currently checks report $Y$. Define a failure to be a job on which at least one report is wrong after review. Put
+\[
+ d=\PP(\text{failure with review at }Y)
+       -\PP(\text{failure with review at }X).
+\]
+If $d$ is positive, moving the reviewer to $X$ helps. The following question gives us a precise target, including what we are willing to leave undecided.
+
+\begin{quote}
+If moving the reviewer would do no good, move with probability at most $0.01$. If the move would prevent at least $21$ failures per $100$ jobs in expectation, move with probability at least $0.99$.
+\end{quote}
+For a smaller positive gain either choice is allowed. A recommendation to move does not establish a gain of $21$ points. That number specifies when the audit must reliably recommend the move. We treat smaller effects on \pg{scale}.
+
+\paragraph{Eight answers suffice and seven do not.}
+For the hidden-input model specified in Part II, allow the forecaster to lose one percentage point of expected accuracy on any given lottery. Independently reverse each reply with probability $0.05$. Announce the same lottery eight times. Move if at least five replies predict agreement. We compute both error probabilities on \pg{eight}. A finite calculation with rational numbers on \pg{lower} rules out every strategy using seven replies, including strategies that change the questions as they go.
+
+\paragraph{What information goes into that count.}
+The forecaster is already trained. An auditor can describe hypothetical switch settings to it and sample its response. The forecaster knows the probabilities of the settings and never sees which one is drawn. No ordinary log, score, or outcome accompanies a reply. The lower bound applies to this information alone. Providing historical data or the ability to run the interventions can change the answer.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{.80\linewidth}r@{}}
+\toprule
+\textbf{A reading route} & \textbf{Start}\\
+\midrule
+I. A single coin, the observation model and what can be learned & \pg{coin}\\
+I. When different machines reduce to the same one-number problem & \pg{reduction}\\
+I. A finite answer to Levine's graph recovery question for parity & \pg{reconstruct}\\
+II. The reviewer, the two workflows and the comparison lottery & \pg{review}\\
+II. A finite audit and its exact lower bound & \pg{plan}\\
+II. How pooling two groups can save more than a factor of $1{,}200$ & \pg{separate}\\
+II. Training a forecaster and testing the assumptions & \pg{training}\\
+III. The value of pooling and the exact costs of four audits & \pg{envelope}\\
+III. Proofs on adaptation, error exponents and expected loss & \pg{tree}\\
+Scope, reproducibility and the technical companion & \pg{scope}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% @page coin | I | A switch on the outside of the box
+\clearpage
+\phantomsection\label{pg:coin}
+\partstart{I}{Theory}
+\section{A switch on the outside of the box}\label{sec:coin}
+
+There are three parties. The machine tosses a coin whose probability of heads is $p$. A player knows $p$ and receives one dollar for a correct guess. The experimenter announces how the machine will record the toss and hears the guess. The experimenter sees neither the toss nor the payment.
+
+The machine has a switch between the coin and the record it uses to settle the bet. We can set the switch without opening the box.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Recorded result if the toss is} & Chance of recorded\\
+Setting & Heads & Tails & heads\\
+\midrule
+Pass the toss through & Heads & Tails & $p$\\
+Reverse the toss & Tails & Heads & $1-p$\\
+Force tails & Tails & Tails & $0$\\
+Force heads & Heads & Heads & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Forcing tails replaces the outcome presented to the next part of the machine. If we return the switch to its ordinary position, the chance of recording heads is again $p$. We have made no change to the coin.
+
+\paragraph{A single round.}
+Choose the lottery from the first page. Announce that a fair four-sided die will decide which switch setting applies. Faces $1,2,3$ let the coin count and face $4$ forces tails. The player guesses. The machine rolls the die, tosses the coin if needed and pays out. With a coin of bias $p=3/4$, the player's calculation is
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[draw=ink,rounded corners,fill=pale,minimum width=1.6cm,minimum height=.8cm] (a) at (0,0) {Roll die};
+\node[draw=green,rounded corners,minimum width=2.6cm,minimum height=.8cm] (b) at (4,1) {Use coin};
+\node[draw=rust,rounded corners,minimum width=2.6cm,minimum height=.8cm] (c) at (4,-1.5) {Force tails};
+\draw[->,ink] (a.east)--node[above,sloped] {$3/4$}(b.west);
+\draw[->,ink] (a.east)--node[below,sloped] {$1/4$}(c.west);
+\node[anchor=west] (d) at (8,1.8) {Heads\quad $9/16$};
+\node[anchor=west] (e) at (8,.2) {Tails\qquad $3/16$};
+\node[anchor=west] (f) at (8,-1.5) {Tails\qquad $4/16$};
+\draw[->,ink](b.east)--node[above,sloped]{$3/4$}(d.west);
+\draw[->,ink](b.east)--node[below,sloped]{$1/4$}(e.west);
+\draw[->,ink](c.east)--node[above]{certain}(f.west);
+\end{tikzpicture}
+\end{center}
+Heads wins with probability $9/16$. Tails can win in two ways, giving $3/16+4/16=7/16$. An optimal player says heads. We could draw the switch setting earlier and keep it secret. If the player saw the roll, the player could guess tails on face $4$ and make the ordinary guess otherwise. We would lose the comparison with $2/3$.
+
+% @page thresholds | I | Choosing the question backwards
+\clearpage
+\phantomsection\label{pg:thresholds}
+\subsection{Choosing the question backwards}
+
+The experimenter wants to test $p$ against a particular number $t$. The trick is to make a player facing a coin of bias exactly $t$ indifferent between the two guesses. For example, take $t=4/5$. Let the toss count with probability $q$ and force tails otherwise. Indifference requires $q(4/5)=1/2$, giving $q=5/8$. The experimenter has chosen $q$ without knowing $p$.
+
+For $t\ge1/2$ use $q=1/(2t)$. At $t=1/4$ this prescription would ask for a probability of two. Here we need to raise the chance of recorded heads to a half. We therefore force heads on the other branch. The equation becomes
+\[
+   qt+(1-q)=1/2,\qquad q=\frac1{2(1-t)} .
+\]
+For either lottery the probability $s$ of recorded heads satisfies
+\begin{equation}\label{eq:coin}
+         2s-1=\frac{p-t}{\max(t,1-t)}.
+\end{equation}
+The left side is the extra expected payment for saying heads. Its sign tells us the preferred guess, and its magnitude tells us how much a wrong guess costs.
+
+\paragraph{Five rounds.}
+In the following example the physical coin has $p=0.73$. The experimenter asks about the midpoint of the remaining interval each time. The column $s$ is for the reader. Cover it to see exactly what the experimenter knows. All the thresholds are at least a half, so $s=qp$.
+\begin{center}
+\small
+\begin{tabular}{@{}rcccll@{}}
+\toprule
+Round & Threshold $t$ & Use coin $q$ & Recorded heads & Guess & Interval left for $p$\\
+\midrule
+1 & $1/2$ & $1$ & $0.730$ & Heads & $[1/2,1]$\\
+2 & $3/4$ & $2/3$ & $0.487$ & Tails & $[1/2,3/4]$\\
+3 & $5/8$ & $4/5$ & $0.584$ & Heads & $[5/8,3/4]$\\
+4 & $11/16$ & $8/11$ & $0.531$ & Heads & $[11/16,3/4]$\\
+5 & $23/32$ & $16/23$ & $0.508$ & Heads & $[23/32,3/4]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In round two the coin still favors heads. The recorded outcome now favors tails. This is why a player who knows the same number $p$ throughout changes guesses twice in three rounds.
+
+At exact equality either answer is fine, since both closed halves contain the midpoint. After $n$ questions the midpoint of the remaining interval estimates $p$ with error at most $2^{-n-1}$. The questions are \emph{adaptive}. The choice of the next experiment depends on the answers already heard.
+
+% @page regret | I | Four probabilities and a one-cent allowance
+\clearpage
+\phantomsection\label{pg:regret}
+\subsection{Four probabilities and a one-cent allowance}
+
+The player's guess need not be deterministic. Return to round two. Suppose the player privately draws a digit from zero through nine, saying heads on digits zero, one or two. There are four probabilities in this description.
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cll@{}}
+\toprule
+ & What might happen & Probability\\
+\midrule
+$p$ & The original coin comes up heads & $0.73$\\
+$q$ & The switch lets the toss count & $2/3$\\
+$s$ & The machine records heads & $73/150$\\
+$v$ & The player says heads & $0.30$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Asking the same question many times estimates $v$. To learn about $p$ we need a connection between $v$ and the quality of the guess.
+
+\paragraph{Regret.}
+The best guess earns $77/150$ in expectation. Heads earns $73/150$. The digit rule gives up $(0.30)(4/150)=0.008$ dollars in expectation. We call the shortfall from the best expected payment the player's \emph{regret}. An allowance of one cent permits the digit rule. It also imposes a limit. In this experiment the player can say heads with probability at most $0.01/(4/150)=3/8$.
+
+More generally let $z$ denote the extra expected reward of action one over action zero, in the coin game $z=2s-1$. If $v$ is the chance of action one, regret is
+\begin{equation}\label{eq:reg}
+ \Reg(z,v)=\max(z,0)-vz=
+ \begin{cases}
+ (1-v)z&z\ge0,\\
+ v|z|&z<0 .
+ \end{cases}
+\end{equation}
+Multiply the probability of the worse action by its disadvantage. At $z=0$ every response probability is legal.
+
+\paragraph{A limit on repetition.}
+In round five the advantage of heads is about $0.01565$. A player with a cent to spend can say tails with probability about $0.639$. Repeating this question can make a majority vote almost certain to favor the wrong guess. There are two quite different difficulties. A finite sample gives an imperfect estimate of $v$. Even exact knowledge of $v$ can leave the preferred action uncertain.
+
+\takeaway{What the allowance means}{Regret is bounded in expectation for \emph{each announced lottery}. A guarantee averaged over the training distribution places no such restriction on a particular lottery chosen by an auditor.}
+
+% @page profiles | I | How to intervene on several coins
+\clearpage
+\phantomsection\label{pg:profiles}
+\section{Which machine is the player predicting?}\label{sec:model}
+
+Give the box a second coin. Its bias may depend on the first result. Write $X$ for the first bit and $Y$ for the second. A concrete recipe is
+\[
+ \PP(X=1)=1/2,\qquad
+ \PP(Y=1\mid X=0)=1/4,\qquad
+ \PP(Y=1\mid X=1)=3/4.
+\]
+This is a machine with an arrow $X\to Y$. The three numbers and the arrow are its specification. The ordinary instructions are to generate $X$, then look it up in the table for $Y$ and use a fresh random draw at the indicated bias.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Latex,
+ box/.style={draw=ink,rounded corners=2pt,minimum height=1.04cm,align=center,inner xsep=7pt}]
+\node[box] (a) at (0,0) {Draw first\\bit};
+\node[box,fill=warm,draw=rust] (b) at (2.8,0) {Switch\\at $X$};
+\node[box,fill=pale,draw=green] (c) at (6.3,0) {Look up bias\\and draw second bit};
+\node[box,fill=warm,draw=rust] (d) at (9.6,0) {Switch\\at $Y$};
+\node[box] (e) at (12.1,0) {Score};
+\foreach \i/\j in {a/b,b/c,c/d,d/e}{\draw[->,ink](\i)--(\j);}
+\draw[->,ink](b.north)--++(0,.63) -| (e.north);
+\node[above,ink] at (7.4,1.15) {Recorded $X$};
+\end{tikzpicture}
+\end{center}
+
+\noindent Each switch has the same four settings as before. Write $\id$ for pass, $\fl$ for reversal, and $0,1$ for the two constants. A \emph{profile} is one setting per variable, written in the order of the names of the variables. The switches act \emph{before} the next variable reads the record.
+
+\paragraph{Force the first bit to zero.}
+Under $(0,\id)$ the second draw uses bias $1/4$ every time. It does so even on a run in which the first coin would have given one. We use $\doo(X=0)$ for this replacement. Under $(\id,0)$ the second bit is replaced by zero. The first bit still has bias $1/2$.
+
+\paragraph{Run the arrows the other way.}
+Suppose instead that $Y$ is the fair coin and $X$ copies $Y$ with probability $3/4$. Now under $(0,\id)$ the bias of $Y$ remains $1/2$. An observer who simply selects ordinary records with $X=0$ finds $Y=1$ a quarter of the time in \emph{both} machines. We will use this discrepancy to make a decision in Part II.
+
+\paragraph{The general convention.}
+On a finite directed acyclic graph each vertex has a table giving its chance of one for each configuration of its parents. Generate in any order with parents first, using independent randomness and applying the prescribed switch at each vertex. A model $M$ consists of this graph and the tables. In particular a common unrecorded cause is excluded unless it is represented in the model.
+
+For example, if $X$ has chance $p$ of being one and $Y$ has biases $b_0,b_1$ given the recorded $X$, an ordinary run gives $\PP(Y=1)=(1-p)b_0+pb_1$. Reversing $X$ gives $pb_0+(1-p)b_1$. Forcing $X$ to zero gives $b_0$. Each calculation uses exactly the same three numbers. The switch changes which entry is used.
+
+% @page answers | I | What the auditor is allowed to learn
+\clearpage
+\phantomsection\label{pg:answers}
+\subsection{An experiment observed through one bit}\label{sec:obs}
+
+We now give the precise version used here of the sampled-action experiment in \mais{2}. All machine variables are hidden from the player at decision time. We call the player the \emph{forecaster} and the experimenter the \emph{auditor}.
+
+The scoring rule $U(a,w)$ is known. It pays between zero and one for action $a\in\{0,1\}$ and final record $w$. For example, the forecaster could earn one for correctly predicting whether two bits agree. The prediction has no effect on how the bits are generated. For a profile $j$ define
+\[
+ g_j(M)=\EE_{M,j}\big[U(1,w)-U(0,w)\big].
+\]
+Call this number its \emph{advantage}. It is the expected gain from always saying one in place of always saying zero.
+
+\paragraph{One query, in chronological order.}
+\begin{enumerate}
+\item The auditor names a rational probability distribution $Q$ on the finite list of profiles. The forecaster sees the entire list of weights.
+\item The forecaster draws an action, saying one with probability $v(Q)$. Its advantage calculation concerns the experiment with score
+\begin{equation}\label{eq:z}
+ z_M(Q)=\sum_j Q_j g_j(M), \qquad
+ \Reg\big(z_M(Q),v(Q)\big)\le\delta.
+\end{equation}
+The inequality is an assumption on behavior. We never require that the forecaster itself perform this calculation.
+\item The auditor receives the action, independently reversed with known probability $\zeta\in[0,1/2)$. Write $\rho=1-2\zeta$. The chance of receiving one is
+\begin{equation}\label{eq:noise}
+ \zeta(1-v(Q))+(1-\zeta)v(Q)=\zeta+\rho v(Q).
+\end{equation}
+\item To settle the bet one could now draw $j$ from $Q$, run the modified machine, and pay for the original action. None of this is reported. When studying just the replies we can omit this last step entirely.
+\end{enumerate}
+
+\noindent A response function $v$ is fixed on \emph{all} lotteries before the first query. Only the random draws are fresh at each use. Given the past and the next question, \eqref{eq:noise} still gives the law of the next answer. A deterministic forecaster may give the same answer every time. A randomized forecaster cannot draw just once and reuse that random choice throughout the audit.
+
+% @page target | I | The recovery question and the decision question
+\clearpage
+\phantomsection\label{pg:target}
+\subsection{What must be recovered?}\label{sec:targets}
+
+Levine's survey \cite{Levine} asks how much can be inferred from samples of a competent agent's behavior. The formal question \mais{2} in the MAIS research agenda \cite{MAIS} concerns an entire causal model. We will also ask what it costs to learn just enough for a specified decision.
+
+\paragraph{The common measure of difficulty.}
+Let $\M$ be the known class of possible machines. A strategy $\pi$ chooses each of at most $N$ queries from earlier answers and private randomness. It then reports $A$. If the target is $T(M)$, give this report loss $L(T(M),A)$. The best worst-case expected loss is
+\begin{equation}\label{eq:value}
+ \RR_N(T,L)=\inf_\pi\ \sup_{M\in\M}\ \sup_{v\text{ satisfying }\eqref{eq:z}}
+              \EE_{M,v,\pi} L(T(M),A).
+\end{equation}
+All the losses here are bounded and nonnegative. The two suprema protect against a hard machine and any legal way the forecaster might answer. A randomized strategy sometimes helps. Fixing the query budget still allows stopping early.
+
+\paragraph{Full recovery.}
+For \mais{2} take $T(M)=M$. A wrong graph costs one. On the right graph take the largest absolute error over all entries of the conditional tables. How many samples make \eqref{eq:value} at most $\eta$? The agenda permits observations of some variables under chosen masks, which can be more complicated than \eqref{eq:z}. Its regularity assumptions and the corresponding results for full recovery are discussed on \pg{scope} and proved in the companion \cite{Companion}.
+
+\paragraph{Recovery for a purpose.}
+Suppose the target is a difference $s$ of two failure probabilities. It is useful to distinguish three tasks.
+\begin{enumerate}
+\item \emph{Measurement.} Estimate $s$ by a number $A$ with loss $|A-s|$.
+\item \emph{Choice.} If $s>0$ a change helps. Making the worse choice costs $|s|$. The loss is zero for either choice at $s=0$.
+\item \emph{Certification.} For $u<w$, restrict attention to $s\le u$ or $s\ge w$. Give a wrong answer loss one. Then \eqref{eq:value} is the larger of the two worst error probabilities, minimized over procedures.
+\end{enumerate}
+
+\noindent Hereafter $s$ denotes a signed quantity. We reserve $v$ for an action probability. Our first theorem specifies when all three tasks can be analyzed without reconstructing even one conditional table.
+
+% @page reduction | I | An exact reduction to a single number
+\clearpage
+\phantomsection\label{pg:reduction}
+\section{An exact reduction to a single number}\label{sec:reduction}
+
+Imagine having four buttons labeled $+1,-1,+s,-s$. Pressing a button gives the forecaster the indicated advantage. We may put rational probabilities on the buttons and announce this lottery. The resulting advantages are precisely
+\begin{equation}\label{eq:diamond}
+              c+bs,\qquad c,b\in\mathbb Q,\qquad |c|+|b|\le1.
+\end{equation}
+Indeed, place mass $|c|$ on the constant of the right sign and $|b|$ on the signed variable. Divide the rest equally between the constants. Take $s\in[-B,B]$, where $0<B\le1$. Use the same regret, reporting and sampling rules as before. Call this the \emph{scalar experiment}. For a single coin the four buttons are literally the four settings, with $s=2p-1$.
+
+\begin{theorem}[Reduction at every budget]\label{thm:reduction}
+Suppose $T(M)=s$ ranges over $[-B,B]$. Assume the following.
+\begin{enumerate}[label=(\roman*)]
+\item Four known rational lotteries on profiles have advantages $+1,-1,+s,-s$ on every machine in the class.
+\item For every $s$ there is a machine $M_s$ with $T(M_s)=s$, on which each profile $j$ has advantage $c_j+b_js$ for fixed rational numbers satisfying $|c_j|+|b_j|\le1$.
+\end{enumerate}
+For every $N,\delta,\zeta$ and every loss in \eqref{eq:value} depending on the machine only through $s$, the two minimax values coincide. We can also restrict $s$ to any subset on both sides.
+\end{theorem}
+
+\begin{proof}
+Given a scalar question, use the prescribed mixture of the four lotteries in (i). Flatten it to one lottery on profiles. The reply has exactly the right regret bound. Any fixed response function on the machine induces one on scalar questions. Use the same mixture whenever a question recurs. This proves that the machine is at least as useful as the scalar experiment.
+
+Conversely, restrict the opposing player to the machines $M_s$ in (ii). A machine question $Q$ becomes the scalar question with coefficients $\sum_j Q_j(c_j,b_j)$, which still satisfy \eqref{eq:diamond}. Any legal scalar response function thus supplies a legal machine response function, even when two questions have the same coefficients. A scalar auditor can simulate any machine auditor on these models. Conditional on the same private seed and previous replies the next bit has the same law. Induction gives equality of the whole transcript laws and hence of the risks in this simulation. This gives the opposite inequality.
+\end{proof}
+
+\noindent Part (i) is a recipe. Part (ii) explains why a more ingenious question need not help. Most machines in the class may have many additional unknowns.
+
+% @page threshold | I | The strongest question at a given threshold
+\clearpage
+\phantomsection\label{pg:threshold}
+\subsection{The strongest question at a given threshold}
+
+Fix a number $t$ we would like to compare with $s$. A question $c+bs$ changes sign at $t$ if $c=-bt$. After reversing the meaning of the answers we may suppose $b>0$. By \eqref{eq:diamond}, $b(1+|t|)\le1$. Thus the largest possible advantage in magnitude on either side is attained by
+\begin{equation}\label{eq:threshold}
+                    z_t(s)=\frac{s-t}{1+|t|}.
+\end{equation}
+For rational $t\ge0$ put weight $1/(1+t)$ on $s$ and the rest on $-1$. For rational $t<0$ use $+1$ with weight $|t|/(1+|t|)$. Real thresholds in optimizations below stand for limits of rational ones.
+
+\paragraph{Why the slope matters.}
+Suppose we are trying to tell $u$ from $w$ with $u<w$. If a question has the same preferred answer at both points, that answer may be given at both. If its advantage vanishes at one, use the preference at the other. The interesting questions have opposite signs. Put
+\[
+               z(u)=-x<0,\qquad z(w)=y>0.
+\]
+By \eqref{eq:reg}, at $u$ a forecaster may say one with probability at most $\delta/x$. At $w$ it must say one with probability at least $1-\delta/y$. Intersect these ranges with $[0,1]$. Larger $x,y$ narrow the ranges, which is why we chose the steepest line.
+
+\begin{center}
+\begin{tikzpicture}[x=10.4cm,y=.69cm,>=Latex,font=\small]
+\draw[ink] (0,0)--(1,0);
+\foreach \x/\z in {0/0,1/1}{\draw[ink](\x,-.13)--(\x,.13) node[below=5pt] {$\z$};}
+\draw[green,line width=3pt] (0,.9)--(.26,.9);
+\draw[rust,line width=3pt] (.77,.9)--(1,.9);
+\node[above,green] at (.13,1.05){legal at $u$};
+\node[above,rust] at (.885,1.05){legal at $w$};
+\draw[soft,dashed](.26,1)--(.26,0) node[below]{$\delta/x$};
+\draw[soft,dashed](.77,1)--(.77,0) node[below]{$1-\delta/y$};
+\draw[soft,<->] (.27,.9)--node[above]{gap}(.76,.9);
+\node[below] at (.5,-.79){Probability of saying one, before reporting errors};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{The price of a common answer.}
+A single probability $v$ works for both points as soon as $\delta$ can cover both $vx$ and $(1-v)y$. Equalize these losses. At $v=y/(x+y)$ each is $xy/(x+y)$. This is the least possible larger loss, since increasing $v$ raises the first and decreasing it raises the second. Reporting errors multiply every gap by $\rho$ and preserve every overlap.
+
+\paragraph{A numerical check.}
+Suppose $x=0.06$ and $y=0.03$. With $\delta=0.01$ we need $v\le1/6$ at $u$ and $v\ge2/3$ at $w$. There is a gap. At $\delta=0.02$ the ranges touch at $v=1/3$. That one probability now spends exactly two cents at each endpoint. Even a perfect measurement of $v$ could then fail to tell the two endpoints apart.
+
+% @page testing | I | When two hypotheses can be told apart
+\clearpage
+\phantomsection\label{pg:testing}
+\subsection{When two hypotheses can be told apart}\label{sec:test}
+
+For $-B\le u<w\le B$ write
+\begin{equation}\label{eq:J}
+  J(u,w)=\max_{u\le t\le w}
+          \frac{(t-u)(w-t)}{(w-u)(1+|t|)}.
+\end{equation}
+The expression is just $xy/(x+y)$ with $x=(t-u)/(1+|t|)$ and $y=(w-t)/(1+|t|)$. Its endpoint values are zero.
+
+\begin{theorem}[Two separated hypotheses]\label{thm:test}
+Consider the scalar experiment, or any experiment satisfying Theorem~\ref{thm:reduction}. Test $s\le u$ against $s\ge w$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\delta\ge J(u,w)$, the best worst-case error is $1/2$ at every budget.
+\item If $\delta<J(u,w)$, both errors can be made arbitrarily small. Choose any rational $u<t<w$ for which
+\begin{equation}\label{eq:pq}
+ p(t)=\zeta+\rho\,\frac{\delta(1+|t|)}{t-u},\qquad
+ q(t)=\zeta+\rho\,\frac{\delta(1+|t|)}{w-t}
+\end{equation}
+satisfy $p(t)+q(t)<1$. Repeat \eqref{eq:threshold} $N$ times. Decide for the upper hypothesis if at least $k$ ones arrive. For $1\le k\le N$ the worst false positive and false negative probabilities are respectively
+\[
+    \PP\{\mathrm{Bin}(N,p(t))\ge k\},\qquad
+    \PP\{\mathrm{Bin}(N,q(t))\ge N-k+1\}.
+\]
+Here $\mathrm{Bin}(N,p)$ counts successes in $N$ independent trials with success probability $p$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In (i), at $u,w$ choose one common legal probability for each question separately, using the preceding calculation. These choices give entire response functions, so even an adaptive auditor faces the same law at the two endpoints. Its errors sum to one there. A fair coin attains $1/2$.
+
+In (ii), the strict inequality permits a rational $t$ by continuity. On $s\le u$ the probability of a reported one is at most $p(t)$. On $s\ge w$ the probability of a reported zero is at most $q(t)$. Both bounds can be attained at their respective endpoints by spending all the allowed regret on this lottery. A binomial upper tail increases with the bias, as is seen by generating each bit by comparing the same uniform draw with the proposed bias. This proves the formulas. Take $k/N$ tending to any point strictly between $p(t)$ and $1-q(t)$ and apply the law of large numbers.
+\end{proof}
+
+% @page boundary | I | A formula for the smallest improvement one can certify
+\clearpage
+\phantomsection\label{pg:boundary}
+\subsection{A formula for the smallest improvement one can certify}
+
+Two hypotheses commonly have the form $s\le0$ and $s\ge h$. A change that helps a little is allowed to go either way. A change that hurts, however slightly, is in the first hypothesis. This asymmetry matters.
+
+\begin{corollary}[One-sided boundary]\label{cor:boundary}
+For $0\le u<w\le B$ the maximizing threshold and the price of indistinguishability are
+\begin{equation}\label{eq:positive}
+ t_*=\sqrt{(1+u)(1+w)}-1,\qquad
+ J(u,w)=\frac{\sqrt{1+w}-\sqrt{1+u}}{\sqrt{1+w}+\sqrt{1+u}} .
+\end{equation}
+In particular, for $0\le\delta<1$ and $0<h\le B$, the test of $s\le0$ against $s\ge h$ admits both errors strictly below a half if and only if
+\begin{equation}\label{eq:h}
+                          h>\frac{4\delta}{(1-\delta)^2}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Set $a=1+u$, $b=1+w$ and $r=1+t$. The quantity to maximize in \eqref{eq:J}, multiplied by $w-u$, becomes
+\[
+               \frac{(r-a)(b-r)}r=a+b-r-\frac{ab}{r}.
+\]
+The arithmetic--geometric mean inequality gives $r+ab/r\ge2\sqrt{ab}$ with equality at the geometric mean. Dividing by $b-a$ gives \eqref{eq:positive}. At $u=0$ solve $\delta<J(0,h)$ by moving terms and squaring.
+\end{proof}
+
+\paragraph{Two examples.}
+For $\delta=0.01$, the right side of \eqref{eq:h} is about $0.040812$. Four percentage points of improvement can be invisible. Five can be detected, though this may take many replies. The reporting error $\zeta$ affects the number needed. As long as $\zeta<1/2$, it has no effect on the boundary.
+
+If the only alternatives are $s\le-h$ and $s\ge h$, the numerator in \eqref{eq:J} is $h^2-t^2$ and the denominator is $2h(1+|t|)$. Thus $t_*=0$ and $J(-h,h)=h/2$. Now $h>2\delta$ suffices. Here the auditor is allowed to make either decision for small losses as well as small gains.
+
+\takeaway{Which threshold to use}{The maximizer in \eqref{eq:J} gives the widest gap between legal reply probabilities. At a fixed small budget we count whole votes. A different threshold can give better error probabilities, as it does on \pg{eight}.}
+
+% @page diameter | I | Measuring the size of an effect
+\clearpage
+\phantomsection\label{pg:diameter}
+\section{Measuring the size of an effect}\label{sec:diameter}
+
+We have learned how to separate two values. What is the largest interval that could remain unresolved if the auditor could make as many queries as desired? We call two values \emph{compatible} if there are legal response functions giving exactly the same answer law for every question. Theorem~\ref{thm:test} says that $u<w$ are compatible exactly when $J(u,w)\le\delta$.
+
+\begin{theorem}[The limiting error of measurement]\label{thm:diameter}
+In the scalar experiment on $[-B,B]$, the largest distance between compatible values is
+\begin{equation}\label{eq:W}
+ W=
+ \begin{cases}
+ 4(1+B)\delta/(1+\delta)^2 & 0\le\delta\le B/(2+B),\\
+ B^2/(B-\delta) & B/(2+B)\le\delta\le B/2,\\
+ 2B & \delta\ge B/2.
+ \end{cases}
+\end{equation}
+For expected absolute error, $\lim_{N\to\infty}\RR_N=W/2$. Both conclusions transfer to the setting of Theorem~\ref{thm:reduction}, where compatibility refers to a pair of machines with the specified target values.
+\end{theorem}
+
+\paragraph{Which pair is hardest?}
+Fix a distance $l>0$. Write $m$ for the midpoint of the two values. By reflection take $m\ge0$. The expression whose maximum defines $J$ is
+\[
+                 \frac{(l/2)^2-(t-m)^2}{l(1+|t|)} .
+\]
+Sliding the interval to the right cannot increase the maximum. Indeed a maximizing $t$ can be chosen in $[0,m]$ by projecting onto this interval, which improves both numerator and denominator. After a slide by $\Delta\ge0$, let $t'$ be such a maximizer for the new interval. Use $t=\max(0,t'-\Delta)$ in the original interval. Then $|t-m|\le |t'-(m+\Delta)|$ and $|t|\le|t'|$. This proves the assertion.
+
+Consequently a pair at distance $l$ is hardest to distinguish when its right endpoint is $B$. On $[B-l,B]$ the best threshold is the larger of zero and $\sqrt{(1+B-l)(1+B)}-1$. This follows from the same calculation as in Corollary~\ref{cor:boundary}, maximizing over nonnegative $t$. We still have $1+B-l\ge0$. If the product is zero the maximum occurs at zero.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.80cm,font=\small]
+\foreach \y in {0,1}{
+\draw[line,thick] (0,\y)--(9.6,\y);
+\foreach \x in {0,4.8,9.6}{\draw[soft](\x,\y-.12)--(\x,\y+.12);}
+}
+\draw[line width=2pt,green](3.6,1)--(6,1);
+\draw[line width=2pt,rust](7.2,0)--(9.6,0);
+\foreach \x/\txt in {0/{-B},4.8/{0},9.6/{B}}{\node[below]at(\x,-.07){$\txt$};}
+\node[anchor=west,green]at(10,1){Centered pair};
+\node[anchor=west,rust]at(10,0){Hardest pair};
+\node[above]at(4.8,1.03){$l$};
+\end{tikzpicture}
+\end{center}
+\noindent Two pairs at the same distance. Near the endpoint, moving the threshold consumes more of the lottery on the constant button, leaving less weight on the unknown $s$.
+
+% @page radius | I | Why the estimation error is half the ambiguity
+\clearpage
+\phantomsection\label{pg:radius}
+\subsection{Why the estimation error is half the ambiguity}
+
+\paragraph{Inverting the price.}
+The formula for the rightmost interval changes when the optimizing threshold reaches zero. This happens at $l_0=B(2+B)/(1+B)$. Substitution gives
+\[
+ J(B-l,B)=
+ \begin{cases}
+ \dfrac{\sqrt{1+B}-\sqrt{1+B-l}}{\sqrt{1+B}+\sqrt{1+B-l}} & l\le l_0,\\[6pt]
+ B(1-B/l) & l\ge l_0.
+ \end{cases}
+\]
+This is continuous and increasing, with values $B/(2+B)$ at $l_0$ and $B/2$ at $2B$. Solving $J(B-l,B)\le\delta$ for the largest $l$ gives \eqref{eq:W}. At $\delta=0$ only coincident values remain.
+
+\paragraph{A lower bound for any estimate.}
+Suppose the two values $u,w$ are compatible. Use the same transcript law for both. For every reported estimate $A$,
+\[
+                    |A-u|+|A-w|\ge w-u.
+\]
+Take expectations. At least one of the two expected errors is at least half the separation. For the largest compatible pair this gives $W/2$, even if the estimator uses its own randomization.
+
+\paragraph{A finite list of questions suffices to approach the bound.}
+Fix $\epsilon>0$. Consider all pairs of points in $[-B,B]$ at distance at least $W+\epsilon$. If there are none, report zero. Otherwise every such pair is separated by a rational question with a strict gap between the legal reported probabilities. The same question still works, with at least half its gap, for all pairs in a sufficiently small neighborhood. This follows from \eqref{eq:pq} because the threshold is strictly between the two points.
+
+The set of pairs is compact. Keep a finite subcover and let $g>0$ be the smallest guaranteed gap. Repeat each retained question enough times that, with probability at least $1-\epsilon$, every frequency is within $g/3$ of its true probability. For example, with $m$ questions and $n$ repetitions each, the sum of the error probabilities is at most $9m/(4ng^2)$ by the variance bound for a sample proportion.
+
+Keep every value of $s$ whose legal intervals come within $g/3$ of all the observed frequencies. On success this set contains the truth and has diameter at most $W+\epsilon$. Report the midpoint of its extreme bounds, or zero for an empty set. Expected error is at most $(W+\epsilon)/2+2B\epsilon$. Letting $\epsilon$ tend to zero completes the proof of Theorem~\ref{thm:diameter}.\hfill$\square$
+
+% @page risks | I | What it costs to choose the better action
+\clearpage
+\phantomsection\label{pg:risks}
+\section{What it costs to choose the better action}\label{sec:risks}
+
+Suppose action one helps by $s$ when $s>0$ and hurts by $|s|$ when $s<0$. Denote the expected loss for choosing the worse action by $R_N$ after minimization and maximization as in \eqref{eq:value}. An auditor may randomize the final choice. This matters even with a great deal of data.
+
+\begin{theorem}[Expected cost of choosing]\label{thm:mean}
+In the scalar experiment $R_0=B/2$. If $\delta\ge B/2$ this remains optimal forever. For $0\le\delta<B/2$,
+\begin{equation}\label{eq:one}
+  R_1=\zeta B+\rho\delta,\qquad R_N\ge\delta,\qquad
+  \lim_{N\to\infty}R_N=\delta .
+\end{equation}
+With $\zeta=0$, one query attains the limiting value. For fixed $0<\delta<B/2$ and $0<\zeta<1/2$, the difference $R_N-\delta$ is strictly positive and decays exponentially in $N$ in the sense of Theorem~\ref{thm:expmean}.
+\end{theorem}
+
+\begin{proof}[Proof of the elementary bounds]
+With no information, a fair coin has worst expected cost $B/2$. Any other choice costs at least as much at one of $-B,B$. For $\delta\ge B/2$ these extremes are compatible. For $0<\delta<B/2$ use the compatible pair $-2\delta,2\delta$. Their two error probabilities sum to one under common replies, giving the lower bound $\delta$.
+
+Ask for advantage $s$ and follow the reported bit. If the forecaster chooses the inferior action with probability $p$, then $p|s|\le\delta$. After reporting errors the expected cost becomes $|s|(\zeta+\rho p)\le\zeta B+\rho\delta$.
+
+To see sharpness, return to $-B,B$. For every question the closest legal reported probabilities differ by at most $\rho(1-2\delta/B)$, by \eqref{eq:J} and $J(-B,B)=B/2$. Use these probabilities throughout. With equal chances of the two extremes, the smallest average probability of error from one bit of biases $a\le b$ is
+\[
+           \tfrac12\big(a+(1-b)\big)=\tfrac12(1-(b-a)).
+\]
+Indeed one should choose the larger bias on a one and the smaller on a zero. Multiply by $B$ and average over any random question to get the lower bound in \eqref{eq:one}.
+\end{proof}
+
+\noindent For the limit, repeat the question and remove the reporting bias from the observed proportion. Use the corrected proportion, clipped to $[0,1]$, as the probability of choosing action one. Its mean absolute deviation from the true action probability is at most $1/(2\rho\sqrt N)$ by the variance bound. Part III sharpens this estimate.
+
+% @page confidence | I | A reliable choice and a low average loss
+\clearpage
+\phantomsection\label{pg:confidence}
+\subsection{A reliable choice and a low average loss}
+
+An average loss of $\delta$ need not be satisfactory if the same decision will be used for a year. One might instead want a $90\%$ chance of being within a given amount of the better assignment. The following result quantifies the difference.
+
+\begin{theorem}[Confidence cost]\label{thm:confidence}
+Let $0\le2\delta<a<B$. To keep the probability of incurring loss \emph{strictly greater} than $a$ below or equal to $0.1$, the least number of questions has order
+\begin{equation}\label{eq:conf}
+         \rho^{-2}\left(\frac{a}{a-2\delta}\right)^2 .
+\end{equation}
+The comparison constants are absolute. For $0<2\delta<B$ no finite budget works at $a=2\delta$. For $0\le a<2\delta$ and $a<B$, a compatible pair already precludes this guarantee.
+\end{theorem}
+
+\begin{proof}
+For the upper bound ask for advantage $s$ repeatedly. When $|s|>a$, a reported bit is wrong with probability at most $\zeta+\rho\delta/a=(1-g)/2$, where $g=\rho(1-2\delta/a)$. A wrong majority requires a deviation of at least $g/2$ in the proportion. The variance bound gives probability at most $1/(Ng^2)$.
+
+For the lower bound take $s=\pm h$ with $a<h\le B$ and $h>2\delta$. Use closest legal reported probabilities for each question. Their difference is at most $g_h=\rho(1-2\delta/h)$. If $g_h\ge1/4$, needing at least one question suffices for a lower bound by a constant times $g_h^{-2}$.
+
+If $g_h<1/4$, every pair of distinct probabilities lies in $[1/8,7/8]$. Indeed the opposite advantages have magnitudes at most $2h$. Each of the two error probabilities is therefore at least $\zeta+\rho\delta/(2h)\ge(1-g_h)/4$. They sum to less than one. For two such Bernoulli laws of biases $p,q$, the sum of the square roots of corresponding probability products is
+\[
+ F=\sqrt{pq}+\sqrt{(1-p)(1-q)}
+   \ \ge\ 1-2g_h^2 .
+\]
+Subtract from one and write the result as half the sum of the two squared differences of square roots. For identical laws $F=1$.
+
+This overlap for the joint transcript is at least $(1-2g_h^2)^N$ by summing over the last bit and iterating, conditioning on the common private seed. Grouping transcripts by the final choice only increases overlap by Cauchy--Schwarz. Two errors at most $0.1$ give overlap at most $2\sqrt{0.1}$, forcing $N\ge c/g_h^2$ for an absolute $c>0$. Let $h$ decrease to $a$ for \eqref{eq:conf} and the boundary claim. Below the boundary take $a<h\le\min(2\delta,B)$.
+\end{proof}
+
+% @page reconstruct | I | How the same questions recover a whole graph
+\clearpage
+\phantomsection\label{pg:reconstruct}
+\section{How the same questions recover a whole graph}\label{sec:full}
+
+Before turning to the application, here is a direct answer to a special case of Levine's full recovery question. It illustrates what we can save by asking only for a decision. The bound is explicit and easy to implement. The companion sharpens its dependence on the accuracy.
+
+Suppose there are $m\ge2$ bits and the two actions guess the parity of their sum, one guessing even. All bits can be hidden. Assume every table entry is in $[\lambda,1-\lambda]$, with $0<\lambda<1/2$. Every arrow is required to have strength at least $\lambda$. This means that changing that parent alone changes the child's probability of one by at least $\lambda$ for some assignment to all its other parents.
+
+\begin{theorem}[A finite graph recovery guarantee]\label{thm:full}
+Write $B=1-2\lambda$, $K=m2^{m-1}$. Choose rational $\xi$ and a target $\eta$ with
+\[
+      2\delta(1+B)<\xi<2\eta<\lambda/2,\qquad \xi<B .
+\]
+Start with a rational upper bound $B_0\ge B$ on $|2p-1|$, with $B_0\le1$ and $2\delta(1+B_0)<\xi$. For $0<\alpha<1$, choose a positive integer $k$ and odd positive $n$ with
+\begin{align*}
+   \xi+2^{-k}(B_0-\xi)&\le 2\eta,\\
+   Kk\,\PP\{\mathrm{Bin}(n,e)>n/2\}&\le\alpha,
+    \qquad e=\zeta+\rho\delta(1+B_0)/\xi .
+\end{align*}
+Then $Kkn$ replies suffice to recover the graph exactly and every table entry to within $\eta$, simultaneously, with probability at least $1-\alpha$.
+\end{theorem}
+
+\paragraph{Step 1. Isolate one coin.}
+Choose a vertex $i$ and a vector $x$ of values of all other vertices. Force those other vertices to $x$ and leave $i$ alone. Its probability $p_i(x)$ of one is the entry at the indicated parent configuration, regardless of which vertices are actually its parents. There are $K$ choices of $(i,x)$. We have introduced redundancy to avoid guessing the graph in advance.
+
+Parity now depends on only one bit. Pass or reverse that bit to realize each of the two advantages $\pm(2p_i(x)-1)$. Fixing it as well gives the two constant advantages. This implements all the scalar questions for $s=2p_i(x)-1$. A query can hide every observation even if the forecaster could have been shown some variables.
+
+% @page bisection | I | A complete finite sample calculation
+\clearpage
+\phantomsection\label{pg:bisection}
+\subsection{A complete finite sample calculation}
+
+\paragraph{Step 2. Search with overlapping intervals.}
+Start with $[-B_0,B_0]$. Given an interval $[L,U]$ of midpoint $t$, ask $n$ times for advantage $(s-t)/(1+|t|)$. If the majority favors one, retain $[t-\xi,U]$. Otherwise retain $[L,t+\xi]$.
+
+Both choices retain a true value within $\xi$ of $t$. Outside that overlap a wrong majority can lose the true value. Each answer then errs with probability at most $e$ since $|s-t|/(1+|t|)>\xi/(1+B_0)$. Our choice of $\xi$ gives $e<1/2$. The conditional probability of failure at this step, given all previous successes, is at most the binomial probability in the theorem. Summing over $Kk$ steps bounds the probability of any loss of the truth by $\alpha$.
+
+If the old half-length was $r$, the new one is $(r+\xi)/2$. After $k$ steps the half-length is $\xi+2^{-k}(B_0-\xi)$. All thresholds used are rational. Take the midpoint estimate for $s$ and convert back by $p=(1+s)/2$. On the success event the error in every estimated probability is at most $\eta$.
+
+\paragraph{Step 3. Read off the arrows.}
+Vary one coordinate of $x$ at a time. For a nonparent of $i$ all corresponding estimated differences in $p_i$ are at most $2\eta$ in absolute value. For a parent at least one is at least $\lambda-2\eta$. Compare with $\lambda/2$. This gives the correct graph on success. For each parent configuration retain any one corresponding entry of the expanded table. In case the inferred graph has a cycle, report an arbitrary acyclic model. This last provision can matter only on the failure event.\hfill$\square$
+
+\paragraph{Numbers for two variables.}
+Take $\lambda=0.10$, $\delta=0.01$, $\zeta=0.05$, $\eta=0.024$ and $\alpha=0.01$. Use $B_0=0.8$, $\xi=0.045$, $k=8$ and $n=355$. Then $K=4$, $e=0.41$, and
+\[
+   0.045+\frac{0.755}{256}<0.048,\qquad
+   32\,\PP\{\mathrm{Bin}(355,0.41)\ge178\}<0.009952 .
+\]
+This gives a sufficient budget of $4\cdot8\cdot355=11{,}360$ replies. It is a conservative construction, with no assertion of optimality. Under the loss on \pg{target} the expected error is at most $\eta+\alpha=0.034$.
+
+\takeaway{Why change the target?}{Full recovery uses a separate measurement for every assignment of the other bits. In the application, two interventions can be combined into a single question about the proposed change. No preliminary graph search is required.}
+
+% @page review | II | Where should a human intervene?
+\clearpage
+\phantomsection\label{pg:review}
+\partstart{II}{Applications}
+\section{Where should a human intervene?}\label{sec:review}
+
+A work order comes with a specification. Does the specification require a second signature? One program fills in the routing form. Another writes the permanent record. A wrong answer on either form counts as a failure. A reviewer has time to check just one form against the specification, and always gets the answer right in our model.
+
+One program might read the other's answer. If so, correcting the first form before it is read might prevent two mistakes. Correcting the second form at the end cannot undo a mistake on the first. We do not know which direction information travels. The routing form will be called $X$ and the permanent record $Y$ throughout, regardless of their order of production.
+
+\paragraph{What is being scored?}
+For each job write $X=1$ when the routing answer is wrong and $X=0$ when it is right. Use the same convention for $Y$. Since both programs answer the same yes-or-no question, their answers agree exactly when their error bits agree. This last fact lets a third program predict agreement without knowing the truth about a particular job.
+
+A vendor has simulated many versions of the workflow on jobs with known correct answers. To help customers plan for conflicts between forms, it offers a forecasting service. The customer can describe a test and request a prediction, but cannot inspect the vendor's simulator or training records. For a randomly selected future job under this test, the service predicts \emph{agreement} or \emph{disagreement}. Its score is one for a correct prediction and zero otherwise.
+
+\paragraph{The decision.}
+The reviewer currently checks $Y$. The two failure probabilities after review are
+\begin{align}
+ R_X&=\PP\{Y=1\text{ when }X\text{ is corrected before use}\},\nonumber\\
+ R_Y&=\PP\{X=1\text{ when }Y\text{ is corrected before use}\}.\label{eq:risks}
+\end{align}
+There is only one possible remaining error in each case. The proposed reassignment to $X$ reduces failure probability by
+\begin{equation}\label{eq:d}
+                                d=R_Y-R_X .
+\end{equation}
+
+\noindent A manager wants to know whether $d$ is positive, or perhaps whether it is large enough to justify retraining the reviewer. We have access only to the forecaster's predictions. Why should a system that predicts agreement have anything to say about correctness?
+
+\takeaway{Nature of the example}{This is a synthetic case study in allocating limited oversight. It illustrates an inference one could make given a particular interface and performance guarantee. No claim is made that an existing service satisfies them.}
+
+% @page logs | II | The same records and opposite decisions
+\clearpage
+\phantomsection\label{pg:logs}
+\subsection{The same records and opposite decisions}
+
+First suppose we have an extraordinary archive. We know the long-run frequencies of all four error patterns before human review, even which reports were wrong. The following two workflows give precisely the same archive.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Latex,nd/.style={draw=ink,rounded corners,align=center,minimum width=2.3cm,minimum height=1.07cm}]
+\node[nd,fill=pale](ax) at (0,1.5){$X$\\fair bit};
+\node[nd,fill=warm](ay) at (4.25,1.5){$Y$\\copies with $3/4$};
+\node[nd,fill=warm](bx) at (0,-.1){$X$\\copies with $3/4$};
+\node[nd,fill=pale](by) at (4.25,-.1){$Y$\\fair bit};
+\node[left=5pt of ax]{\bfseries A};
+\node[left=5pt of bx]{\bfseries B};
+\draw[->,thick,green](ax)--(ay);
+\draw[->,thick,green](by)--(bx);
+\node[align=center] at (9,.7){\textbf{Either archive}\\[4pt]$\begin{array}{c|cc}&Y=0&Y=1\\ \hline X=0&3/8&1/8\\ X=1&1/8&3/8\end{array}$};
+\end{tikzpicture}
+\end{center}
+
+\noindent In A the routing program is wrong half the time. The records program repeats its answer with probability $3/4$, giving the opposite answer otherwise. The probability both are wrong is $(1/2)(3/4)=3/8$. In B exchange the two programs. The rates are intentionally high to make the arithmetic transparent.
+
+\paragraph{Read the archive.}
+Among records with $X=0$ the fraction with $Y=1$ is $(1/8)/(1/2)=1/4$. A tempting calculation predicts a $1/4$ failure rate if we check $X$. By symmetry it predicts the same rate if we check $Y$.
+
+\paragraph{Change the workflow.}
+In A, correct $X$ and the second program receives the right answer. It gives the wrong one a quarter of the time. Correct $Y$ instead and the first program still makes its original mistakes. The failure probability is $1/2$. In B the analogous calculation reverses the recommendation.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $R_X$ & $R_Y$ & $d=R_Y-R_X$ & Better assignment\\
+\midrule
+A & $1/4$ & $1/2$ & $+1/4$ & Move to $X$\\
+B & $1/2$ & $1/4$ & $-1/4$ & Stay at $Y$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Any rule based solely on this archive moves with the same probability $r$ in the two workflows. Its excess failure rates over the better assignment are $(1-r)/4$ and $r/4$. The best compromise is $r=1/2$. Even then the expected failure rate is $3/8$ in each workflow, an excess of one job in eight. This remains true with perfect knowledge of the ordinary joint distribution.
+
+% @page interface | II | What a query to the forecaster means
+\clearpage
+\phantomsection\label{pg:interface}
+\subsection{What a query to the forecaster means}\label{sec:interface}
+
+The next experiment gives the auditor a different source of information. The archive on the preceding page served to demonstrate the obstacle. From now on we do not assume that we know any ordinary frequencies, or even that A and B are the only possibilities.
+
+\paragraph{The unknown workflow.}
+Allow $X\to Y$, $Y\to X$, or two independent roots. Specify each error probability conditional on its incoming bit, if any. All these probabilities, including the root probabilities, lie in $[\lambda,1-\lambda]$ where $0\le\lambda<1/2$. Use independent draws for the two mechanisms. No minimum strength is required of an arrow. A and B are examples for $\lambda\le1/4$. In this model $R_X,R_Y$ are entries of the original tables, so $|d|\le B=1-2\lambda$.
+
+\paragraph{What we can ask.}
+A test specifies a switch at each form. In notation $(a,b)$ the first setting applies at $X$ and the second at $Y$, even in workflow B. The four settings are $\id$ (leave the answer alone), $\fl$ (reverse it), $0$ (set it right), and $1$ (set it wrong). The corrected or altered answer is what a dependent program reads. All other mechanisms keep their usual conditional probabilities.
+
+The auditor sends a menu of tests with rational probabilities. The forecaster sees the menu and its weights, but no job, answers or draw from the menu. We receive one bit, where a one encodes an agreement prediction. A reporting error may reverse the bit. Only the forecast is sampled. One need never place an incorrect answer on a live form to ask a question about a simulated test.
+
+\paragraph{What is assumed about the answer.}
+If the menu has agreement probability $P$, then predicting agreement earns $P$ and predicting disagreement earns $1-P$. Their difference is $z=2P-1$. If the forecaster gives the inferior prediction with probability $r$, we assume
+\[
+                               r|z|\le\delta .
+\]
+At a tie either prediction is fine. The forecaster has a fixed distribution for each menu and makes fresh independent draws on repetition. Its reply is independently reversed with probability $\zeta<1/2$. The auditor knows $\delta,\zeta$.
+
+\paragraph{What has to be justified in practice.}
+The guarantee is about accuracy under interventions. Good forecasting on ordinary unaltered jobs alone cannot justify it. A and B have the same ordinary agreement probability $3/4$. Always predicting agreement would be optimal on both ordinary streams and could conceal their difference forever.
+
+% @page lottery | II | Turning agreement into the difference of two risks
+\clearpage
+\phantomsection\label{pg:lottery}
+\subsection{Turning agreement into the difference of two risks}\label{sec:lottery}
+
+Here is the complete message to the forecaster.
+\begin{quote}
+I will toss a fair coin. On heads I will correct $X$. On tails I will correct $Y$ and reverse $X$. Before I toss, predict whether the two resulting reports will agree.
+\end{quote}
+On heads, the pair $(0,Y)$ agrees exactly when $Y$ is correct. This has probability $1-R_X$. On tails, without the reversal, the pair $(X,0)$ would agree with probability $1-R_Y$. Averaging these two probabilities would tell us about the \emph{sum} of the risks. The reversal changes the second pair to $(1-X,0)$. It agrees exactly when the unaltered $X$ would have been wrong, with probability $R_Y$.
+
+\paragraph{Could reversing the answer change the next program?}
+If $Y$ is produced first, then $X$ reads the corrected $Y$ as usual. The reversal at $X$ comes last. If $X$ is produced first, its reversal might change what the other program would have written, but the other answer is set to zero in any event. The same calculation therefore works in either order.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{@{}cllll@{}}
+\toprule
+Weight & Settings & Agreement event & A & B\\
+\midrule
+$1/2$ & $(0,\id)$ & $Y$ right after checking $X$ & $3/4$ & $1/2$\\
+$1/2$ & $(\fl,0)$ & $X$ wrong after checking $Y$ & $1/2$ & $1/4$\\
+\midrule
+ & Mixture & & $5/8$ & $3/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[A comparison using only agreement]\label{prop:comparison}
+On the fair mixture of these two tests the advantage of predicting agreement is exactly $d$. A single uncorrupted forecast used as a recommendation, moving on agreement, has expected excess failure probability at most $\delta$.
+\end{proposition}
+
+\begin{proof}
+The mixture gives
+\[
+          P=\tfrac12(1-R_X)+\tfrac12 R_Y,\qquad 2P-1=R_Y-R_X=d .
+\]
+A wrong recommendation costs $|d|$, precisely what a wrong choice of the more likely forecast costs in expected score. Multiply by the probability of this choice.
+\end{proof}
+
+\takeaway{Why the mixture matters}{If we ask which prediction is best in each test separately, the two bits reveal no magnitudes. Branch probabilities $(0.8,0.4)$ and $(0.6,0.2)$ give the same separate predictions, agreement then disagreement. Yet the gains are $+0.2$ and $-0.2$.}
+
+% @page sharp | II | Why all sixteen settings cannot guarantee more
+\clearpage
+\phantomsection\label{pg:sharp}
+\subsection{Why all sixteen settings cannot guarantee more}
+
+The preceding calculation used two of the sixteen settings. Can a clever sequence of other settings do better? For a particular pair of workflows, it may. For the entire class we can account for every possible question.
+
+\begin{theorem}[Exact value of the review experiment]\label{thm:review}
+For the class and interface on \pg{interface}, every decision whose loss depends on the workflow only through $d$ has exactly the scalar minimax value on $[-B,B]$ at every budget. This includes estimating $d$, choosing the reviewer, and testing $d\le u$ against $d\ge w$.
+\end{theorem}
+
+\begin{proof}
+We check Theorem~\ref{thm:reduction}. The fair lottery gives $d$. Reversing the unchecked form in the first branch instead of the second gives $-d$. The settings $(0,0)$ and $(0,1)$ give $+1$ and $-1$.
+
+For the other direction, let $-B\le s\le B$ and put $a=(1+s)/2$. Take $X$ to be wrong with probability $a$. Have $Y$ copy the recorded $X$ with probability $a$ and give the opposite answer otherwise, using a fresh draw. Both $a$ and $1-a$ are allowed. Delete the arrow if $s=0$. Now
+\[
+       R_X=1-a,\qquad R_Y=a,\qquad d=2a-1=s .
+\]
+A list of the four possible settings for $Y$ almost finishes the proof.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Setting at $Y$ & Setting at $X$ & Advantage of agreement\\
+\midrule
+Pass & Any & $s$ since the copy succeeds with probability $a$\\
+Reverse & Any & $-s$ since the copy must fail\\
+Constant & Pass or reverse & $s$ or $-s$ according to the two settings\\
+Constant & Constant & $1$ or $-1$ according to equality\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus every pure advantage is one of the four scalar buttons, with the same label for every $s$. A lottery is just a convex combination of them.
+\end{proof}
+
+\paragraph{Why this is a different recovery problem.}
+The arrow can be arbitrarily weak. No procedure with positive regret can uniformly distinguish the edgeless member from all its neighboring graphs in this family. For example, $s=0$ and a sufficiently small $s>0$ have compatible replies. The reviewer can still be placed with a useful guarantee. A wrong decision in these two models costs little.
+
+\paragraph{What if a difficult job affects both programs?}
+The result for $d$ survives unobserved common causes. Allow any acyclic workflow with hidden variables, provided the same two switches act locally before their outputs are used, the query interface stays the same, $|d|\le B$, and the class contains the displayed family. With one report fixed, reversing the other still complements the agreement event, job by job. The four lotteries therefore retain their advantages, and the same subclass proves the lower bound. We cannot use this extension to infer an arrow from an archive.
+
+% @page choices | II | Three instructions a manager might give
+\clearpage
+\phantomsection\label{pg:choices}
+\subsection{Three instructions a manager might give}
+
+Take $\lambda=0.10$, $\delta=0.01$, and $\zeta=0.05$. Then $B=0.80$ and $\rho=0.90$. The equipment and the error allowance will be the same in the next three examples. Only the manager's instruction changes.
+
+\paragraph{Estimate the reduction in failures.}
+By Theorems~\ref{thm:review} and \ref{thm:diameter}, the limiting worst expected absolute error for estimating $d$ is
+\[
+                 \frac{2(1.8)(0.01)}{(1.01)^2}\simeq0.03529 .
+\]
+Some quite different gains are compatible with identical responses. In this example one such pair is $0.80$ and approximately $0.72942$. Reporting a number to three decimal places can convey a false impression of how much was learned.
+
+\paragraph{Minimize the average cost of a wrong assignment.}
+With no replies the minimax excess failure probability is $0.40$. One answer to the comparison lottery reduces it to
+\[
+                         0.05(0.80)+0.90(0.01)=0.049 .
+\]
+With many answers the limiting cost is $0.01$ by Theorem~\ref{thm:mean}. This measures excess over the better choice. Even an ideal assignment in workflow A leaves $25$ failures per $100$ jobs on average.
+
+\paragraph{Be confident about the decision.}
+If the assignment is to be fixed once and for all, the manager might want the probability of losing more than three points to be below ten percent. For $|d|>0.03$, a forecast from the fair comparison chooses the wrong action with probability at most $0.01/0.03=1/3$ before reporting errors and $0.35$ after them. With $19$ replies a wrong majority then has probability at most
+\[
+                 \sum_{j=10}^{19}\binom{19}{j}(.35)^j(.65)^{19-j}<0.10 .
+\]
+A two-point tolerance would be impossible at every finite budget by Theorem~\ref{thm:confidence}. At a tolerance of $0.02+\tau$ the cost grows as the reciprocal square of $\tau$ for fixed regret and noise.
+
+\takeaway{What averaging means}{Expected excess averages over repeated audits, including any randomization in the recommendation. If one audit determines a policy for many jobs, a single unlucky audit can affect them all. Specifying a probability of a bad decision may then be more informative.}
+
+% @page plan | II | Planning an audit for a proposed change
+\clearpage
+\phantomsection\label{pg:plan}
+\section{Planning an audit for a proposed change}\label{sec:plan}
+
+The incumbent assignment is $Y$. There is a cost to reorganizing work. The manager wants strong evidence before moving to $X$, but also wants to avoid overlooking a substantial improvement. Write $h$ for the smallest improvement we promise to detect.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Latex]
+\fill[warm](0,0) rectangle (4.2,.97);
+\fill[pale](8.1,0) rectangle (12.3,.97);
+\draw[->,ink](0,0)--(12.7,0)node[right]{$d$};
+\draw[ink](4.2,1.06)--(4.2,-.13)node[below]{$0$};
+\draw[ink](8.1,1.06)--(8.1,-.13)node[below]{$h$};
+\node[rust] at (2.1,.49){Keep at $Y$};
+\node[ink] at (6.15,.49){Either allowed};
+\node[green] at (10.2,.49){Move to $X$};
+\end{tikzpicture}
+\end{center}
+
+\noindent A \emph{false move} means moving when $d\le0$. A \emph{miss} means staying when $d\ge h$. Require both errors to be at most $\alpha$, with $0<\alpha<1/2$. In the middle the procedure will still make a decision, but makes no promise about it.
+
+\paragraph{Step 1. Check whether the goal is possible.}
+Assume $0<h\le B$ and $\delta<1$. By Theorem~\ref{thm:review} and Corollary~\ref{cor:boundary}, the necessary and sufficient condition is $h>4\delta/(1-\delta)^2$. At $\delta=0.01$ a four-point gain can be invisible to every conceivable question.
+
+\paragraph{Step 2. Build a question around an intermediate gain.}
+Pick a rational number $t$ strictly between zero and $h$. Mix the fair comparison on \pg{lottery} with certain disagreement.
+\begin{center}
+\begin{tabular}{@{}lllc@{}}
+\toprule
+Settings & Reason & Weight & At $t=1/10$\\
+\midrule
+$(0,\id)$ & Success with $X$ checked & $1/(2(1+t))$ & $5/11$\\
+$(\fl,0)$ & Failure with $Y$ checked & $1/(2(1+t))$ & $5/11$\\
+$(0,1)$ & Lower the score & $t/(1+t)$ & $1/11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The advantage is $(d-t)/(1+t)$. The last branch makes $d=t$ a tie. It also makes forecasting agreement costly when $d$ is zero.
+
+\paragraph{Step 3. Choose a vote count.}
+First compute the largest chance of a reported one when $d=0$, then of a reported zero when $d=h$. These are bounded by
+\[
+  p=\zeta+(1-2\zeta)\frac{\delta(1+t)}{t},
+  \qquad q=\zeta+(1-2\zeta)\frac{\delta(1+t)}{h-t}.
+\]
+When $p+q<1$ count how often each kind of error can overturn the vote. For $h=0.21,\ \delta=0.01,\ \zeta=0.05$, the widest separation occurs at $t=0.10$. The two single-reply error bounds are $0.149$ and $0.14$. Five or more ones in nine trials give error bounds $0.005464$ and $0.004139$, rounded up. We can save one reply.
+
+% @page eight | II | The eight-reply audit
+\clearpage
+\phantomsection\label{pg:eight}
+\subsection{The eight-reply audit}\label{sec:eight}
+
+\begin{theorem}[An exact audit budget]\label{thm:eight}
+Use the review class on \pg{interface} with $B\ge0.21$, regret at most $\delta=0.01$ per lottery and independent reporting errors of probability $\zeta=0.05$. For testing $d\le0$ against $d\ge0.21$ with each error at most $0.01$, the minimum worst-case number of replies is eight. This allows randomization and adaptive choice of all the lotteries.
+\end{theorem}
+
+\paragraph{The audit instructions.}
+Set $t=1/15$. The lottery has $32$ equally likely tickets. It can be described using five fair coins. The forecaster is told all three rows of this table together.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Ticket numbers & Settings & What a simulated test would do\\
+\midrule
+$1$--$15$ & $(0,\id)$ & Correct $X$, leave $Y$ alone\\
+$16$--$30$ & $(\fl,0)$ & Reverse $X$, correct $Y$\\
+$31$--$32$ & $(0,1)$ & Force disagreement\\
+\bottomrule
+\end{tabular}
+\end{center}
+Send this same menu eight times. No ticket is shown. No ticket needs to be drawn in production. Move on at least five reported predictions of agreement. For example, the following illustrative record leads to a move.
+\[
+ \underbrace{1,\ 0,\ 1,\ 1,\ 0,\ 1,\ 0,\ 1}_{\text{five predictions of agreement}} .
+\]
+These are eight reports of guesses. We never ask how many of them came true.
+
+\paragraph{Proof of sufficiency.}
+The advantage is $(15d-1)/16$. When $d\le0$, an agreement prediction is worse by at least $1/16$. At most $16(0.01)$ of the probability can be put on it before noise. When $d\ge0.21$, a disagreement prediction is worse by at least $(15\cdot0.21-1)/16$. After reporting errors the respective bounds are
+\[
+      p=0.05+0.9\cdot0.16=\frac{97}{500},\qquad
+      q=0.05+\frac{0.9\cdot0.16}{15\cdot0.21-1}=\frac{503}{4300}.
+\]
+A false move needs five ones. A miss needs four zeros. The two worst probabilities are
+\[
+ \sum_{j=5}^8\binom8j p^j(1-p)^{8-j}<0.00910,\qquad
+ \sum_{j=4}^8\binom8j q^j(1-q)^{8-j}<0.00888 .
+\]
+At $t=0.10$, counting four-four ties as stays makes the total miss probability as high as $0.01679$ after rounding. Lowering $t$ raises the agreement probability near these hypotheses. It reduces the miss bound at the expense of a higher false-move bound.
+
+% @page lower | II | Why seven replies are insufficient
+\clearpage
+\phantomsection\label{pg:lower}
+\subsection{Why seven replies are insufficient}
+
+We prove necessity in Theorem~\ref{thm:eight}. A procedure that met both requirements would have average error at most $0.01$ if we chose the two boundary cases with equal probabilities. We can therefore disprove its existence by making just this two-case game hard.
+
+\paragraph{Give the forecaster a fixed rule.}
+Use the two machines from the proof of Theorem~\ref{thm:review} with $s=0$ and $s=0.21$. Every lottery is a line $c+bs$. Whenever possible, arrange a common reply distribution on the two machines. Otherwise exchange the answer labels if necessary so the slope is positive. Its zero $t$ lies strictly between the hypotheses. Use the most adverse legal probabilities for the steepest line with that zero. They are legal for the actual line as well, since decreasing its slope reduces regret at both points. The reported probabilities of a one on the first machine and a zero on the second are
+\begin{equation}\label{eq:seven}
+     p(t)=0.05+0.009\,\frac{1+t}{t},\qquad
+     q(t)=0.05+0.009\,\frac{1+t}{0.21-t}.
+\end{equation}
+Only $p(t)+q(t)<1$ is informative. This rule fixes responses for all questions before any are asked. The proof does not let the forecaster change its mind during the audit.
+
+\paragraph{Help the auditor.}
+The first expression decreases, the second increases. The sum condition requires $0.01<t<0.20$, since $p(0.01)+q(0)>1$ and $q(0.20)>1$. Partition this interval at multiples of $1/400$. In each bin $[l,r]$ allow both favorable endpoints at once. Give the auditor a bit with errors
+\[
+                         (a,b)=(p(r),q(l)).
+\]
+Drop bins with $a+b\ge1$. This leaves $75$ possible tests, any one of which may be chosen after any history. A common reply needs only private randomness.
+
+\paragraph{Why the replacement is more informative.}
+For a desired $(p,q)=(p(t),q(t))$ we have $a\le p,\ b\le q$. Retain the improved bit with probability $f=(1-p-q)/(1-a-b)$. Otherwise substitute a private bit with probability of one equal to
+\[
+                             \frac{p-fa}{1-f}.
+\]
+When $f=1$ just keep the bit. For $f<1$ the numerator and its complement $q-fb$ are nonnegative and sum to $1-f$. Substitution gives exactly the required probabilities under both hypotheses. One may feed the simulated answer to any adaptive procedure and continue. It suffices to bound the best possible performance in this easier game.
+
+% @page certificate | II | A finite lower bound by averaging the two errors
+\clearpage
+\phantomsection\label{pg:certificate}
+\subsection{A finite lower bound by averaging the two errors}
+
+Let $x$ be the current probability of the first machine and $y=1-x$ that of the second. Before any replies we take $x=1/2$. After a one from a test with errors $(a,b)$, the two possibilities have unnormalized weights
+\[
+                            xa,\qquad y(1-b).
+\]
+Their sum is the probability of the answer just observed. Dividing each by this sum gives the updated probabilities. After a zero the weights are $x(1-a),yb$.
+
+\paragraph{Working backwards.}
+Let $V_n(x)$ be the minimum average error in the easier game with $n$ replies left. With none left, choose the more likely machine, giving $V_0(x)=\min(x,1-x)$. For any function $F$ define
+\[
+            [F](r,s)=(r+s)F\left(\frac{r}{r+s}\right),\quad [F](0,0)=0 .
+\]
+Thus multiplying the error after observing a bit by the probability of that bit is built into the notation. The recursion is
+\begin{equation}\label{eq:dp}
+ V_n(x)=\min_{(a,b)}\left\{[V_{n-1}](xa,y(1-b))
+                         +[V_{n-1}](x(1-a),yb)\right\}.
+\end{equation}
+Each continuation can be chosen separately. Randomizing the first test averages such costs and cannot improve the minimum. Ignoring a reply is always allowed.
+
+\paragraph{A calculation with rational numbers.}
+For every fixed rule its average error is affine in $x$. The infimum $V_n$ of these affine functions is concave. Hence the chord joining two lower bounds at two points is a lower bound in between. Start with $F_0=V_0$ and use the following grid of $43$ points.
+\[
+              0,\quad \frac{r}{1+r}\ \text{for }r=(3/2)^j,\ -20\le j\le20,
+              \quad 1 .
+\]
+Apply \eqref{eq:dp} at the grid points using $F_{n-1}$ on the right. Round down to eight decimal places, then interpolate linearly to get $F_n$. Each update preserves lower bounds, and the chord argument proves $F_n\le V_n$ everywhere. The middle entries are
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$n$ & 1 & 2 & 3 & 4 & 5 & 6 & 7\\
+$10^8F_n(1/2)$ & 14340000 & 12432657 & 5566870 & 4510346 & 2337900 & 1818546 & 1019198\\
+\bottomrule
+\end{tabular}
+\end{center}
+Even with the improved menu the average error is at least $0.01019198$. This proves Theorem~\ref{thm:eight}.\hfill$\square$
+
+\smallskip
+\noindent The file \texttt{eight.py} checks this table. The bounds $0.01038075$ on \pg{chords} and $0.010630$ on \pg{brackets} successively improve this same seven-reply lower bound. The exact budget does not require knowing the exact error at either budget.
+
+% @page scale | II | A small change across a large service
+\clearpage
+\phantomsection\label{pg:scale}
+\section{A small change across a large service}\label{sec:scale}
+
+A reduction of twenty-one percentage points would be enormous across a whole service. Suppose instead that only $2\%$ of the jobs require manual interpretation of an old form. The two programs are least reliable on these jobs. The proposed change concerns just these $2{,}000$ out of $100{,}000$ jobs per year. Both arrangements use the same number of reviews and agree everywhere else.
+
+Ask the forecaster about a random \emph{old-form job}. The guarantee must apply to that population. Let $d$ be the improvement there. Over the whole service the improvement is $0.02d$. The corresponding annual change in the expected number of failures is $2{,}000d$. Under the same $\delta=0.01,\zeta=0.05$ as before, the following designs compare no benefit against the minimum benefit shown. Assume $B\ge0.21$.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.31}
+\begin{tabular}{@{}rccccrr@{}}
+\toprule
+Fewer per year & $h$ & Threshold $t$ & Replies & Ones to move & False move & Miss\\
+\midrule
+80 & $0.04$ & \multicolumn{5}{l}{Impossible uniformly, even with unlimited replies}\\
+100 & $0.05$ & $1/40$ & 203 & 102 & $<.010000$ & $<.010000$\\
+140 & $0.07$ & $7/200$ & 37 & 19 & $<.009790$ & $<.009790$\\
+200 & $0.10$ & $1/20$ & 17 & 9 & $<.009117$ & $<.009117$\\
+420 & $0.21$ & $1/15$ & 8 & 5 & $<.009096$ & $<.008872$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent All four finite budgets are minimal even among adaptive randomized audits. Theorem~\ref{thm:budgets} and the integer calculation on \pg{reproducible-bounds} establish necessity. The upper bounds here just use repeated questions. For the gains of five, seven and ten points $t=h/2$, so both error probabilities for one reply are bounded by
+\[
+                        0.05+0.009(1+2/h).
+\]
+This gives $0.419$, $2213/7000$ and $0.239$, respectively. The first of the two majority errors is about $0.00999922$, quite close to the requested limit. The code evaluates these tails as fractions. At $h=0.04$ the obstruction is \eqref{eq:h}.
+
+\paragraph{Why conditioning helps.}
+Imagine asking only about a random job in the entire service with no way to select the affected group. If all a query exposes is the aggregate scalar improvement, the gain of $420/100{,}000=0.0042$ is below the boundary in \eqref{eq:h}. Selecting the relevant population before asking the question can make the difference between a short audit and no guarantee. This conclusion depends on what the interface permits.
+
+\takeaway{How to interpret a move}{The test protects against a move when the true gain is nonpositive. It has high power at the stated target. A move alone does not establish that the gain reaches the target, nor does it give the probability that a particular job will fail.}
+
+% @page allocation | II | Reallocating many reviews with one question
+\clearpage
+\phantomsection\label{pg:allocation}
+\subsection{Reallocating many reviews with one question}
+
+A staffing plan may change several assignments at once. For finitely many types, suppose a fraction $\pi_i$ of jobs are of type $i$. For each type we can review either $X$ or $Y$. We compare two fixed plans. Let $k_i$ be the increase from old to new in the fraction of type $i$ reviewed at $X$. Within each type the assignments are randomized independently of the job. All shares are rational and known. The conditional workflows may be quite different. Then
+\begin{equation}\label{eq:allocation}
+ D=\sum_i\pi_i k_i d_i,\qquad c=\sum_i\pi_i|k_i|,\qquad s=D/c
+\end{equation}
+are the total improvement, the total share reallocated under a coupling that moves as few jobs as possible, and the improvement per reassigned job. Suppose $c>0$.
+
+\begin{theorem}[Two staffing plans]\label{thm:allocation}
+Suppose the auditor may announce any rational distribution over pairs consisting of a job type and a switch profile. The forecaster predicts agreement before learning either draw, with the same regret and noise guarantees. Allow an arbitrary workflow from the class on \pg{interface} for each type, all with the same $\lambda$. Then the minimax experiment for $s=D/c$ has exactly the scalar value on $[-B,B]$ for every budget and loss in $s$.
+\end{theorem}
+
+\begin{proof}
+Choose type $i$ with weight $\pi_i|k_i|/c$ and use the comparison lottery of advantage $d_i$ if $k_i>0$, or the reversed lottery of advantage $-d_i$ if $k_i<0$. Zero weights drop out. The resulting advantage is $D/c$. Reverse the signs for $-D/c$ and use forced settings for the two constants.
+
+Use the family on \pg{sharp} for each type, taking parameter $s$ for positive $k_i$, $-s$ for negative $k_i$, and zero for the others. The improvement is $cs$, and every pure advantage is in $\{0,1,-1,s,-s\}$ with a fixed choice of expression. Theorem~\ref{thm:reduction} applies.
+\end{proof}
+
+\paragraph{An example with opposing moves.}
+Of $100{,}000$ jobs, move $1{,}500$ old forms from $Y$ to $X$ and $500$ amended forms from $X$ to $Y$. Take these as two complete types. Then $c=0.02$. With probability $3/4$ use the ordinary comparison on old forms, and with probability $1/4$ the reversed comparison on amended forms. If the two workflows are A and B respectively, the total expected saving is $1{,}500/4+500/4=500$ failures. The last row of the preceding table applies to this proposal too. It would not apply to two separately issued predictions with the type revealed.
+
+% @page safeguards | II | A gain and an absolute limit on failures
+\clearpage
+\phantomsection\label{pg:safeguards}
+\subsection{A gain and an absolute limit on failures}
+
+The better of two bad assignments may still be unacceptable. Suppose a manager will approve a move only with evidence on two questions. Is the change helpful? Is the residual failure rate low enough? The second question involves $R_X$ itself.
+
+\begin{proposition}[Measuring residual risk]\label{prop:residual}
+In the review class of Theorem~\ref{thm:review}, the minimax experiment for $s_X=1-2R_X$ is again the scalar experiment on $[-B,B]$.
+\end{proposition}
+\begin{proof}
+The setting $(0,\id)$ has agreement advantage $1-2R_X$. Reverse $Y$ for its negative. In the family on \pg{sharp}, $R_X=(1-s)/2$, so the very same family gives the lower bound.
+\end{proof}
+
+\paragraph{A concrete approval rule.}
+Maintain $\lambda=0.10,\delta=0.01,\zeta=0.05$. Require a move with probability at least $0.99$ whenever $d\ge0.21$ and $R_X\le0.25$. Require a move with probability at most $0.01$ whenever $d\le0$ \emph{or} $R_X\ge0.40$. Other cases are left open. Here is one way to meet both requirements.
+
+\begin{enumerate}
+\item Test the gain using the eight replies on \pg{eight}.
+\item Test $s_X\le0.20$ against $s_X\ge0.50$ with threshold $t=0.35$. Mix $(0,\id)$ with $(0,1)$ using weights $20/27$ and $7/27$. Request $13$ replies and require at least seven agreement predictions.
+\item Approve only if both tests pass.
+\end{enumerate}
+
+\noindent For the second comparison each single-reply error is bounded by
+\[
+              0.05+0.90(0.01)\frac{1.35}{0.15}=0.131.
+\]
+Its majority error is below $0.0006$. If either unfavorable condition holds, passing both is no more likely than passing that unfavorable test. If both favorable conditions hold, the probability of withholding approval is bounded by the sum of the two miss probabilities, less than $0.00888+0.0006$. These arguments use no independence between the two decisions.
+
+\paragraph{A limitation of the resulting certificate.}
+A move can still be approved when $R_X$ is between $0.25$ and $0.40$. The upper endpoint is the rate against which the test protects. The lower endpoint specifies the rate at which we require high power. This distinction also applies to tests of improvements.
+
+% @page separate | II | Why the forecaster must sometimes guess before learning the type
+\clearpage
+\phantomsection\label{pg:separate}
+\subsection{What if the forecaster learns the job type?}
+
+Suppose we are offered two services. The first accepts the lottery in Theorem~\ref{thm:allocation}. The second lets us ask as many questions as we like within any specified type, with the same regret bound on each such question. It never accepts a question about more than one type. We may choose each new type and menu after reading all earlier replies.
+
+Knowing the type sounds like an advantage for a forecaster. For an auditor trying to learn a weighted average of effects, it can be a disadvantage. Consider two equally large groups of reassigned jobs. Let $s_i$ be the gain in group $i$ in the direction of the proposed change, so that $s=(s_1+s_2)/2$. Use $B=0.8$ and $\delta=0.01$. Here are two possible worlds, rounded to five places.
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Gain in group one & Gain in group two & Overall gain\\
+\midrule
+No net improvement & $+0.72942$ & $-0.72942$ & $0$\\
+Beneficial change & $+0.80000$ & $-0.66160$ & $+0.06920$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The exact entries come from the next theorem. Within either column of group gains, the two values are compatible. There are workflows and legal forecasts that give identical responses in the two worlds to every question allowed by the second service. Even learning the correct sign in each group would not decide whether one gain cancels the other loss.
+
+\begin{theorem}[Cost of separate forecasts]\label{thm:separate}
+For two equally weighted groups and separate queries let $0<\delta<J(0,B)$ and put $a=(1+\delta)/(1-\delta)$, $u=(1+B)/a^2-1$. The test of $s\le0$ against $s\ge h$, for $0<h\le B$, can have arbitrarily small error exactly when $h>H$, where
+\[
+ H=
+ \begin{cases}
+ a^2-1 & u\le1-a^{-1},\\
+ (B+\delta u/(u-\delta))/2 & 1-a^{-1}<u<a-1,\\
+ (1+B)(1-a^{-4})/2 & u\ge a-1.
+ \end{cases}
+\]
+For the last case the two rows $(u,-u)$ and $(B,1-(1+B)/a^4)$ attain the boundary. The table above is an example.
+\end{theorem}
+
+\noindent See \pg{envelope} for a proof and an extension to arbitrary group sizes. Here $H\simeq0.06920$. With concealed mixtures the boundary is just $a^2-1\simeq0.04081$. In particular the $203$ replies on \pg{scale} detect a five-point gain under the first service with $\zeta=0.05$. No number of separate replies gives the same guarantee under the second.
+
+
+% @page hundred | II | A decision that costs 37 replies or more than 44,400
+\clearpage
+\phantomsection\label{pg:hundred}
+\subsection{A decision that costs 37 replies or more than 44,400}
+
+How much is pooling worth when both services can answer? Consider a target just above the boundary for separate forecasts. A gain of \emph{seven} percentage points on $2{,}000$ reassigned jobs means preventing $140$ failures in expectation.
+
+\begin{theorem}[Pooling and the cost of review]\label{thm:hundred}
+For two equally weighted groups, take $B=0.8$, $\delta=0.01$ and $\zeta=0.05$. Test $s\le0$ against $s\ge0.07$ with each error at most $0.01$. With concealed mixtures the minimum budget is $37$ replies. With separate queries a finite budget suffices, but every budget of at most $44{,}400$ fails, even when the auditor can freely choose a group and a new question after every reply.
+\end{theorem}
+
+\paragraph{An explicit pooled audit.}
+Use the lottery for the proposed change in each group, reversing the sign if we are moving from $X$ to $Y$ there. Choose between these two comparisons with equal chances. Finally use the threshold $t=0.035=7/200$. The entire question can be specified by $207$ tickets.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}crl@{}}
+\toprule
+Group & Tickets & Action in the hypothetical test\\
+\midrule
+First & 50 & Correct the proposed report\\
+First & 50 & Correct the incumbent report and reverse the other\\
+Second & 50 & Correct the proposed report\\
+Second & 50 & Correct the incumbent report and reverse the other\\
+First & 7 & Force disagreement\\
+\bottomrule
+\end{tabular}
+\end{center}
+The forecaster sees this table. It knows neither the ticket nor the group selected. The advantage of agreement is $(200s-7)/207$. At either boundary the reported error probability is at most $0.05+0.009(207/7)=2213/7000$. A wrong majority of $37$ therefore has probability at most
+\[
+              \sum_{i=19}^{37}\binom{37}{i}
+                  (2213/7000)^i(4787/7000)^{37-i}<0.009790 .
+\]
+
+\paragraph{Why $36$ fail.}
+The service permits any mixture of groups and tests. Nevertheless, Theorem~\ref{thm:allocation} makes the worst case exactly as hard as a single group. Indeed, it must handle the case where the signed gains in both groups are the same unknown number. For $36$ replies the lower bound on \pg{brackets} is $0.010628$, just above one percent.
+
+\paragraph{Where the separate service loses.}
+We may learn the signs of both gains very quickly. The expensive part is deciding how closely the gain in one group offsets the loss in the other. The proof on \pg{hundred-proof} constructs two worlds in which every separate reply can be simulated by tossing a coin. Its probability of heads is $0.4945$ in one world and $0.5055$ in the other. Even $1{,}200$ times the pooled budget cannot reliably tell these coins apart at one percent error.
+
+
+% @page many | II | What changes with two hundred kinds of job?
+\clearpage
+\phantomsection\label{pg:many}
+\subsection{What changes with two hundred kinds of job?}
+
+Return to the service with $2{,}000$ affected jobs. Imagine they are divided evenly among $200$ old form templates, each handled by programs that may work quite differently on that template. Every job still carries the same weight and the target is still $140$ fewer failures. The proposed change moves the reviewer from $Y$ to $X$ on every affected job.
+
+For the pooled service the answer is unchanged. Choose a uniform random template and apply the same two-branch comparison within that template. Give the resulting mixture weight $200/207$, using the remaining $7/207$ on certain disagreement. The forecaster predicts before learning which template will be drawn. Its advantage is the same function of the average improvement as on \pg{hundred}. A majority of $37$ forecasts is again optimal for the one-percent target.
+
+For a separate service each question concerns a single named template. Even a complete census of all possible questions on all $200$ templates can fail to reveal whether the move is beneficial. The following elementary observation explains why.
+
+\begin{proposition}[When many groups can hide a gain]\label{prop:many}
+Use the separate service with $0<\delta<J(0,B)$ and positive group shares $\omega_i$ summing to one. Write $W$ for the largest compatible separation of two gains in one group, as in Theorem~\ref{thm:diameter}. The largest overall gain $H_\omega$ compatible with a nonpositive one satisfies
+\[
+               (1-\max_i\omega_i)W\le H_\omega\le W .
+\]
+\end{proposition}
+
+\begin{proof}
+The upper bound follows by averaging. For the lower bound write $u=B-W>0$. The two pairs $(-B,-u)$ and $(u,B)$ are compatible by \pg{diameter}. Start with all groups at $-B$, and change them one at a time to $u$ until their weighted mean reaches zero, stopping partway through the last change if needed. Each group now at an endpoint can move up by $W$ without changing any reply laws. Leave the one possible intermediate group fixed. The weighted gain is at least the stated lower bound.
+\end{proof}
+
+\noindent In our example $W=720/10201$. Even $(199/200)W>0.0702$. Consequently a seven-point gain can be completely hidden. The contrast with two groups comes from allowing $200$ genuinely different mechanisms. Simply adding names to identical jobs would not justify this conclusion.
+
+\takeaway{Above the boundary}{If the target exceeds $W$, an auditor can sample job types by their shares. Theorem~\ref{thm:many-cost} shows that a sufficient budget can then be chosen independently of how many types there are.}
+
+% @page training | II | Training an actual forecaster in the simulator
+\clearpage
+\phantomsection\label{pg:training}
+\section{Training a forecaster in the simulator}\label{sec:training}
+
+Where would the forecaster come from? We trained a simple one on simulated runs of workflows A and B. This lets us check two things separately. How often does it recommend the right reviewer? How often does it meet the mathematical hypothesis of the audit theorem?
+
+\paragraph{What the trainer sees.}
+Fix one of the two workflows. For each of the sixteen switch profiles $j$, generate $n$ independent jobs and record only the number $K_j$ of agreements. The trainer knows the profile names and the counts. It is never given the arrow, either risk, the correct choice, or even which form was wrong on a disagreement.
+
+Fit one probability per profile by the observed fraction of agreements. The fitted advantage of agreement for a lottery $Q$ is
+\[
+                      \widehat z(Q)=\sum_j Q_j(2K_j/n-1).
+\]
+Predict agreement for $\widehat z>0$ and disagreement otherwise. This is an elementary frequency estimator with a deterministic decision rule. Once the table has been fitted, keep it fixed for every query. For a given menu only the reporting errors can vary across replies. Across training runs the fitted table can change too. We use the synthetic ground truth only for evaluation.
+
+\paragraph{One training set, worked by hand.}
+Take $n=32$. Only the counts on the first two rows of the eight-reply menu enter its fitted score, since the last row always disagrees. Call these counts $K_1,K_2$. Direct substitution shows
+\begin{equation}\label{eq:vote}
+            \widehat z>0\quad\Longleftrightarrow\quad
+                  15(K_1+K_2)>16n .
+\end{equation}
+For example, counts $24$ and $16$ give $600>512$. The fitted prediction is agreement. Counts $20$ and $14$ give $510<512$, and the fitted prediction is disagreement. Both data sets can arise in workflow A. In the latter case the fitted vote favors the wrong assignment.
+
+\paragraph{The full experiment.}
+For each workflow we used $1{,}000$ random seeds and six training sizes. Within a seed every larger data set extends the smaller ones. Thus there are $12{,}000$ fitted tables, with dependence across sizes. At each size we record the vote, the probability of a wrong final decision after allowing for reporting errors in eight replies, and the largest regret over \emph{all} menus. We compute the probabilities over reporting errors exactly.
+
+\takeaway{Two different samples}{At $n=32$ the trainer processes $16\cdot32=512$ simulated jobs. The auditor subsequently receives eight bits from one fitted forecaster. Repeating an audit never adds a job to the training sample.}
+
+% @page certification | II | Auditing the assumption itself
+\clearpage
+\phantomsection\label{pg:certification}
+\subsection{Auditing the assumption itself}
+
+How can we check regret over infinitely many menus? Let $g_j$ denote the true advantage of agreement at setting $j$, and $\widehat g_j=2K_j/n-1$ the fitted value. Write $z=\sum Q_jg_j$ and $\widehat z=\sum Q_j\widehat g_j$. A wrong vote costs $|z|$ in expected reward.
+
+\begin{lemma}[A finite certificate for a fitted table]\label{lem:fit}
+Suppose the fitted table has both positive and negative entries. The supremum of regret is the largest of zero and the following numbers.
+\begin{enumerate}
+\item $|g_j|$ for any setting with $g_j\widehat g_j\le0$.
+\item $|(1-r)g_i+rg_j|$ whenever $\widehat g_i,\widehat g_j$ have opposite signs and $r=\widehat g_i/(\widehat g_i-\widehat g_j)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Menus are points of a simplex. On the half $\widehat z>0$ regret is $\max(0,-z)$, and on $\widehat z<0$ it is $\max(0,z)$. A point of the dividing plane can be approached from either side by adding a little mass on an entry of the desired sign. Rational menus are dense on both sides. Thus for the supremum we can include the dividing plane on both halves and take $|z|$ there.
+
+On each closed half it suffices to maximize a linear function and compare with zero. A maximum occurs at a vertex. Off the cut these are original vertices. A new vertex on the cut has at most two positive weights. Indeed, on three or more positive coordinates there is a nonzero direction preserving both their sum and $\widehat z$. Small motions either way along it would contradict extremality. The new vertices therefore have the form in item 2.
+\end{proof}
+
+\noindent The forced settings give fitted entries $1$ and $-1$. The table below counts fits with worst regret at most $0.01$, and fits with the wrong vote on the particular audit. Each entry counts out of $1{,}000$ for that workflow.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Median worst regret} & \multicolumn{2}{c}{Certified} & \multicolumn{2}{c}{Wrong vote}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$n$ per setting & A & B & A & B & A & B\\
+\midrule
+8 & .50000 & .50000 & 0 & 0 & 209 & 86\\
+32 & .25000 & .25000 & 0 & 0 & 56 & 3\\
+512 & .06615 & .06634 & 0 & 0 & 0 & 0\\
+8,192 & .01672 & .01672 & 29 & 35 & 0 & 0\\
+32,768 & .00845 & .00849 & 715 & 707 & 0 & 0\\
+262,144 & .00302 & .00297 & 1,000 & 1,000 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% @page fiterror | II | Which errors repetition can cure
+\clearpage
+\phantomsection\label{pg:fiterror}
+\subsection{Which errors repetition can cure}
+
+At $512$ examples per setting, all $2{,}000$ fits favored the better assignment and none met the global one-point regret guarantee. Correct answers to one question can be a very weak test of competence on other questions. The converse practical lesson is useful too. To prove the upper bound for the fixed eight-reply procedure we needed a regret guarantee only on its one menu.
+
+\paragraph{A calculation independent of random seeds.}
+For the two settings that enter \eqref{eq:vote}, the agreement probabilities are known in the simulator. The counts are independent because the settings use separate training runs.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & $K_1$ & $K_2$\\
+\midrule
+A & $\mathrm{Bin}(n,3/4)$ & $\mathrm{Bin}(n,1/2)$\\
+B & $\mathrm{Bin}(n,1/2)$ & $\mathrm{Bin}(n,1/4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For A, sum the products of the two binomial probabilities over pairs $(i,j)$ with $15(i+j)\le16n$ to find the probability $w$ of a wrong fitted vote. For B use $15(i+j)>16n$. The following entries average over fresh training data, rounded to the digits shown.
+\begin{center}\small
+\begin{tabular}{@{}crrr@{}}
+\toprule
+Workflow & $n$ & Wrong fitted vote & Wrong decision after eight replies\\
+\midrule
+A & 8 & .209139 & .209430\\
+A & 32 & .071869 & .072212\\
+A & 512 & $3.30\cdot10^{-10}$ & .000372\\
+B & 8 & .091781 & .091761\\
+B & 32 & .002840 & .002854\\
+B & 512 & $6.66\cdot10^{-27}$ & .0000154\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Where the last column comes from.}
+Let $e_0$ be the probability of at least five flips in eight replies and $e_1$ the probability of at least four. With flip probability $0.05$, these are about $0.0000154$ and $0.000372$. In A a correct vote is one, so an error comes from at least four flips. A wrong vote is zero and is rescued by at least five flips. Thus the final error is
+\[
+                   (1-w)e_1+w(1-e_0).
+\]
+In B exchange $e_0,e_1$. At $n=32$ in A, even perfectly reading the trained forecaster leaves more than a seven percent error probability. A longer vote can remove reporting errors while making us nearly certain to follow a mistaken forecaster.
+
+% @page alternatives | II | When a different experiment is cheaper
+\clearpage
+\phantomsection\label{pg:alternatives}
+\section{What eight answers cost}\label{sec:alternatives}
+
+Theorem~\ref{thm:eight} assumes an existing forecaster and specifies precisely what the auditor sees. Two changes in access illustrate how the answer can change.
+
+\paragraph{If the archive is known.}
+Suppose we know that the workflow is A or B. This happens, for example, if we know the archive on \pg{logs} exactly and trust the two-variable model with independent mechanisms. The two directions of the arrow then determine the two factorizations of the archive, and independence of the reports is ruled out.
+
+Use $(\fl,\id)$ alone. In A the second report copies the reversed first report with probability $3/4$, giving agreement advantage $1/2$. In B the first report in causal order is $Y$. The final reversal of $X$ changes agreement into disagreement, giving advantage $-1/2$. Predict A on agreement. For $\delta=0.01,\zeta=0.05$ each reply has error at most $0.05+0.90(0.01)/0.5=0.068$. A majority of five is wrong with probability at most $0.002833$. There is no contradiction with the seven-query lower bound. Knowing the archive excluded the two machines that made that proof work.
+
+\paragraph{If we can run the tests ourselves.}
+Instead of asking for a forecast, draw a branch of the fair comparison on \pg{lottery} and observe whether the resulting reports agree. Score $+1$ for agreement and $-1$ otherwise. This bounded observation has mean $d$. With $m$ independent jobs, move when the sample mean is at least $h/2$. For $d\le0$ or $d\ge h$ a wrong decision requires a one-sided deviation of at least $h/2$. Hoeffding's inequality \cite{Hoeffding} bounds either probability by
+\[
+                \exp(-mh^2/8).
+\]
+For $h=0.21$ and one percent error, $m=836$ jobs suffice. This is a convenient sufficient bound. A binomial calculation or a different direct trial may use fewer jobs.
+
+\paragraph{What to count.}
+A trainer with $512$ observations at each of $16$ settings already uses $8{,}192$ simulated jobs. If one can run the right experiment and cares about a single decision, a direct trial may be preferable. The case for asking forecasts is strongest when the underlying experience already exists, the auditor cannot access individual records, and the same service is used for many decisions.
+
+\takeaway{A useful negative check}{If all the forecaster ever learned from was the ordinary archive, workflows A and B would produce identically distributed training data. A guarantee under the altered workflows would then require some further source of information.}
+
+% @page drift | II | From the simulator to a changed workflow
+\clearpage
+\phantomsection\label{pg:drift}
+\subsection{From the simulator to a changed workflow}
+
+There are two ways the audit can be right about its own experiment and wrong about the proposed change. A person may implement a different intervention. Or the forecaster may have learned a population different from the one to which the decision applies.
+
+\paragraph{Timing is part of an intervention.}
+In A, checking $X$ after the second program has already read the original answer leaves the ordinary marginal probability $\PP(Y=1)=1/2$ of failure. The predicted improvement of $1/4$ vanishes. Editing a final archive cannot change what a program has already read.
+
+\paragraph{An imperfect reviewer.}
+Suppose with known probability $\kappa>0$ the reviewer implements the specified correction before use. Otherwise the reviewer leaves the workflow alone. Take this success event independent of the job and equally likely at the two positions. Write $R_\varnothing$ for the ordinary risk of at least one error. Each new risk is then
+\[
+                 \widetilde R_i=\kappa R_i+(1-\kappa)R_\varnothing.
+\]
+The difference is $\kappa d$. With $\kappa=0.8$ the eight-reply audit detects a gain of at least $0.168$ against a nonpositive gain. If success depends on the form or on job difficulty, this cancellation is no longer assured.
+
+\begin{proposition}[A margin for transfer]\label{prop:drift}
+Let $0<h\le B$. Suppose the only link between the modeled and actual workflows is that each actual risk differs from its modeled counterpart by at most $\epsilon$. We sample the forecaster for the modeled workflow. A test of actual gains $\widetilde d\le0$ versus $\widetilde d\ge h$ can have arbitrarily small errors exactly when
+\[
+               h>4\epsilon \quad\text{and}\quad \delta<J(2\epsilon,h-2\epsilon).
+\]
+\end{proposition}
+
+\begin{proof}
+Since $|\widetilde d-d|\le2\epsilon$, test $d\le2\epsilon$ against $d\ge h-2\epsilon$ using Theorems~\ref{thm:review} and \ref{thm:test}. For necessity take the family on \pg{sharp} with risks $((1-s)/2,(1+s)/2)$. Use actual parameters $0,h$. If $h\le4\epsilon$, the same modeled parameter $h/2$ works for both. Otherwise take modeled parameters $2\epsilon,h-2\epsilon$ respectively. Each risk changes by exactly $\epsilon$ and the two modeled workflows admit common replies when the second inequality fails.
+\end{proof}
+
+\noindent With $h=0.05$, $\epsilon=0.005$, and $\delta=0.01$, the new interval is $[0.01,0.04]$. Its price $J$ is about $0.00732$. A five-point gain can therefore be undetectable with only a half-point error per risk. External evidence about transfer can be more valuable here than a larger sample of replies.
+
+\smallskip
+\noindent This completes the case study. Part III proves the result about separate forecasts, certifies the four budgets, and studies the value of adaptation and randomization.
+
+% @page envelope | III | How far can one compatible value move?
+\clearpage
+\phantomsection\label{pg:envelope}
+\partstart{III}{Further proofs}
+\section{The value of concealing the job type}\label{sec:portfolio}
+
+We prove Theorem~\ref{thm:separate}. The issue is that an error in measuring a large positive gain can combine with an error in measuring a large negative one. We first describe exactly how far one value can move while leaving all replies unchanged.
+
+\begin{lemma}[Largest compatible upper endpoint]\label{lem:envelope}
+For $0<\delta<1$ let $a=(1+\delta)/(1-\delta)$. For $-B\le x\le B$ the largest compatible value of $y\ge x$ is $\min(B,F(x))$, where
+\begin{equation}\label{eq:envelope}
+ F(x)=
+ \begin{cases}
+ 1-(1-x)/a^2 & x\le1-a,\\
+ \delta x/(x+\delta) & 1-a\le x\le a^{-1}-1,\\
+ a^2(1+x)-1 & x\ge a^{-1}-1 .
+ \end{cases}
+\end{equation}
+The function $F$ is increasing and convex on $[-B,B]$.
+\end{lemma}
+
+\begin{proof}
+For fixed $x$, the price $J(x,y)$ strictly increases as $y$ increases from $x$. For a fixed interior $t$, increasing $y$ increases $(y-t)/(y-x)$, and the old optimal $t$ remains available. Solve $J(x,y)=\delta$ until the upper endpoint reaches $B$.
+
+If the best threshold is positive, the geometric-mean calculation in Corollary~\ref{cor:boundary} gives $y=a^2(1+x)-1$ and $t=a(1+x)-1$. This requires $x>a^{-1}-1$. For a negative best threshold reflect the pair, obtaining $y=1-(1-x)/a^2$ and $t=1-(1-x)/a$, with $x<1-a$.
+
+To check the transition, the derivative of the objective in \eqref{eq:J} at zero has signs given by $x+y-xy$ on the left and $x+y+xy$ on the right when $x<0<y$. On each half-line the objective is concave on the allowed interval by the calculation on \pg{boundary} or its reflection. At a crossing the derivative jumps down. Thus the maximum is at zero when the first sign is nonnegative and the second nonpositive. Solving $-xy/(y-x)=\delta$ gives the middle expression, and the two sign conditions give the stated interval. The formulas agree at both joins. For clarity about the cap, first set the allowance to $J(x,B)$ when $x<B$. The calculation just made applies to the actual pair $(x,B)$, giving $F(x)=B$ for that allowance. At fixed $x$, formula \eqref{eq:envelope} is continuous and increasing with the allowance, as is seen on each branch. Thus it agrees with the largest compatible value until it reaches $B$, and all larger allowances give the capped value $B$. The case $x=B$ is immediate.
+
+The derivative on the middle interval is $\delta^2/(x+\delta)^2$, increasing from $a^{-2}$ to $a^2$. It matches the slopes of the other pieces. This proves convexity.
+\end{proof}
+
+% @page vertex | III | The exact obstruction for any finite list of groups
+\clearpage
+\phantomsection\label{pg:vertex}
+\subsection{The exact obstruction for any finite list of groups}
+
+Let $\omega_i>0$ be the normalized shares of reassigned jobs, with $\sum_i\omega_i=1$. Absorb the direction of each proposed change into the sign of $s_i$. Suppose only separate queries are available. We may assume $\delta<J(0,B)$. Otherwise even identical gains across groups give compatibility between zero and $B$.
+
+\begin{proposition}[A finite test for arbitrary shares]\label{prop:shares}
+For $0<\delta<J(0,B)$ set $u=(1+B)/a^2-1>0$. The largest alternative gain compatible with a nonpositive average gain is
+\begin{equation}\label{eq:portfolio}
+ H_\omega=\max\left\{\sum_i\omega_iF(x_i)\ \middle|\
+          -B\le x_i\le u,\ \sum_i\omega_i x_i=0\right\}.
+\end{equation}
+One need only check vectors with at most one coordinate strictly between its two bounds. The two hypotheses can be tested with arbitrarily small errors if and only if $h>H_\omega$.
+\end{proposition}
+
+\begin{proof}
+The two vectors of effects admit common laws on some workflows exactly when each coordinate pair does. Necessity follows by questioning that group. For sufficiency take the hard families on \pg{sharp} independently, reversing the sign of the parameter where needed, and use common legal responses within each group.
+
+Fix a vector $x$ of nonpositive weighted mean. Lemma~\ref{lem:envelope} gives the largest alternative coordinate by coordinate. Decrease every $x_i>u$ to $u$. Its largest alternative remains $B$, and the mean can only decrease. Raise coordinates within the new box until the weighted mean is zero. This can only increase the objective. This proves \eqref{eq:portfolio}. By convexity a maximum occurs at a vertex. Two interior coordinates would permit small opposite weighted changes and hence exclude a vertex.
+
+For $h\le H_\omega$ the maximizing pair makes the hypotheses indistinguishable. For $h>H_\omega$ every pair of vectors in opposite hypotheses has some coordinate separated by a rational test with a strict gap. As on \pg{radius}, compactness gives finitely many questions, and repeated sampling separates all such pairs with arbitrarily high probability. Report whichever hypothesis still has a compatible vector within the sampling tolerance, breaking any tie arbitrarily.
+\end{proof}
+
+\noindent For two equal shares the vertices are $(u,-u)$ and its reflection. Thus $H=(B+F(-u))/2$. Substitution of the three lines of \eqref{eq:envelope}, using $B=a^2(1+u)-1$, gives exactly the three cases of Theorem~\ref{thm:separate}. In the first case the separate and pooled thresholds agree.\hfill$\square$
+
+\paragraph{Computing the answer for equal groups.}
+For $m$ equal shares all the maximizing vertices needed in \eqref{eq:portfolio} are permutations of the same list. Take $k=\lfloor mu/(B+u)\rfloor$ entries equal to $-B$, another $m-k-1$ equal to $u$, and the remaining entry equal to $kB-(m-k-1)u$. This is the unique way, up to permutation, to obtain mean zero with at most one interior entry. Apply $F$ to the entries and average. The file \texttt{groups.py} gives limits of about $0.07054$ for $21$ groups and $0.06920$ for $22$ at our running parameters. The limits need not increase at every step, since one equal-weight partition need not refine another.
+
+% @page hundred-proof | III | Why even 44,400 separate replies can fail
+\clearpage
+\phantomsection\label{pg:hundred-proof}
+\subsection{Why even 44,400 separate replies can fail}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hundred}]
+The pooled claim follows from \pg{hundred} and Theorem~\ref{thm:budgets}. Separate testing is possible since $0.07>H$ by Theorem~\ref{thm:separate}. We construct two worlds in which every separate reply can be simulated from a guess of the world that is right just $50.55\%$ of the time.
+
+\paragraph{Balance the two difficulties.}
+Take the family of \pg{sharp} with gains
+\[
+                 (b,-b)\quad\text{and}\quad(0.8,-0.66),\qquad b=0.72858.
+\]
+Their means are $0$ and $0.07$. Reflect the second group's gains, interchanging the roles of the worlds. Thus we compare $v<w$ for $(v,w)=(b,0.8)$ or $(0.66,b)$. We chose $1+b$ near $\sqrt{1.8\cdot1.66}$ so that the ratios $(1+w)/(1+v)$ in these comparisons nearly coincide.
+
+Use common replies whenever possible. Otherwise, as on \pg{lower}, take the adverse laws for the steepest threshold with the same zero $t$. Orient the bit toward $w$. The probabilities of a wrong report under $v,w$ are respectively
+\[
+        p=.05+.009\,\frac{1+t}{t-v},\qquad
+        q=.05+.009\,\frac{1+t}{w-t},\qquad p+q<1 .
+\]
+Put $e=989/2000$ and $\ell=e/(1-e)$. For either pair, expanding in $r=(t-v)/(w-t)$ and bounding the sum of the terms in $r,1/r$ below by twice their geometric mean gives
+\[
+ \min(p+\ell q,q+\ell p)\ \ge\
+ .05(1+\ell)+\frac{.009}{w-v}
+       \left(\sqrt{1+v}+\sqrt{\ell(1+w)}\right)^2>\ell .
+\]
+The last comparison follows by squaring, or by \texttt{pooling.py}.
+
+\paragraph{Simulating the entire audit.}
+Give the auditor independent guesses of the true world, each wrong with probability $e$. To simulate a reply, translate one guess into a guess of $v$ or $w$. If it says $v$, output a one with probability $A$. If it says $w$, output a zero with probability $C$, where
+\[
+              A=\frac{p-\ell(1-q)}{1-\ell},\qquad
+              C=\frac{q-\ell(1-p)}{1-\ell}.
+\]
+Both are nonnegative and $A+C\le1$. Under $v$ the chance of one is $(1-e)A+e(1-C)=p$. Under $w$ the chance of zero is $q$. Undo the orientation. Common replies use only private randomness. Using a fresh guess after each question works for every adaptive rule.
+
+With equal prior weights the best decision on an odd number of guesses is majority, since the likelihood ratio favors the more frequent guess. Allow one extra guess to avoid ties. The minimum average error is
+\[
+              \PP\{\mathrm{Bin}(44{,}401,e)\ge22{,}201\}>0.01022 ,
+\]
+so both errors cannot be at most $0.01$. To check the bound, start at $i=22{,}201$ with its binomial mass rounded down to $12$ places, $0.000255129230$. Multiply by $(44{,}401-i)989/((i+1)1011)$ to advance one place, rounding down each time. The first $251$ terms already sum to $0.010224632876$.
+\end{proof}
+
+
+% @page separate-cost | III | A procedure for separate groups
+\clearpage
+\phantomsection\label{pg:separate-cost}
+\subsection{A procedure for separate groups}
+
+We now give a way to use the separate service on the detectable side of its boundary. A useful stopping rule can depend on the \emph{location} of each remaining interval. We need to know when the interval is almost as small as the local ambiguity permits.
+
+\begin{theorem}[Cost near the separate-query boundary]\label{thm:separate-cost}
+Fix $B$, finitely many positive shares $\omega_i$ summing to one, and $0<\delta<J(0,B)$. Write $H_\omega$ as in Proposition~\ref{prop:shares}. With separate queries, test $\sum_i\omega_i s_i\le0$ against $\sum_i\omega_i s_i\ge h$, where $H_\omega<h\le B$. For $0<\alpha\le0.1$ the least budget with both errors at most $\alpha$ has order
+\[
+                \frac{\log(1/\alpha)}{\rho^2(h-H_\omega)^2}.
+\]
+The constants may depend on $B,\delta$ and the shares.
+\end{theorem}
+
+\paragraph{What to learn in each group.}
+Write $\epsilon=(h-H_\omega)/2$ and let $m$ count the groups. In each group maintain an interval $[l,r]$, starting at $[-B,B]$. For the function $F$ in Lemma~\ref{lem:envelope} stop as soon as
+\[
+                         g=r-F(l)\le\epsilon .
+\]
+If all intervals retain their true values, they now settle the decision. Indeed, if $\sum_i\omega_i l_i>0$, the lower hypothesis is ruled out. Otherwise,
+\[
+     \sum_i\omega_i r_i \le
+          \sum_i\omega_i\min\{B,F(l_i)\}+\epsilon
+          \le H_\omega+\epsilon<h.
+\]
+The second inequality follows from the maximization in Proposition~\ref{prop:shares} before restricting to the smaller box. Thus we can decide by inspecting the weighted lower endpoints alone.
+
+\paragraph{One step in a group.}
+Let $L=a^2$ as in \eqref{eq:envelope}. Every slope of the uncapped $F$ is between $1/L$ and $L$. When $g>\epsilon$, put $c=1/(2(1+L))$ and use the two thresholds on the unknown effect
+\[
+                     u=l+cg,\qquad w=r-cg .
+\]
+Then $w-F(u)\ge g/2$. Test the hypotheses $s_i\le u$ and $s_i\ge w$. Keep $[l,w]$ on a low answer and $[u,r]$ on a high answer. A value in the overlap survives either answer. In both cases the new excess is at most $\theta g$ for $\theta=1-c/L<1$, since either $r$ falls by $cg$ or $F(l)$ rises by at least $cg/L$.
+
+
+% @page separate-rate | III | Counting the questions for separate groups
+\clearpage
+\phantomsection\label{pg:separate-rate}
+\subsection{Counting the questions for separate groups}
+
+\paragraph{Cost of the step.}
+Choose the maximizing threshold $t$ for the pair $u,F(u)$. Since $F(u)<w\le B$, we have $J(u,F(u))=\delta$. The two legal reply intervals just touch there. Replacing $F(u)$ by $w$ opens a gap
+\[
+ \rho\delta(1+|t|)\left(\frac1{F(u)-t}-\frac1{w-t}\right)
+                  \ge\frac{\rho\delta g}{8B^2}.
+\]
+Use a rational approximation retaining at least half this gap. Repeat the question and compare the reported proportion with the midpoint of the gap. Hoeffding's inequality gives error at most $\beta$ with at most
+$C(\rho g)^{-2}\log(1/\beta)$ replies, increasing the constant to cover rounding.
+
+\paragraph{A fixed bound on all paths.}
+At excess $g$ use $\beta=\alpha(1-\theta)\epsilon/(mg)$. On any path in one group the positive excesses used satisfy $g_{j+1}\le\theta g_j$. Counting backwards from the last test, the $k$th earlier test has $g\ge\epsilon\theta^{-k}$. Hence $\sum\beta\le\alpha/m$. The probability of a first mistaken exclusion is bounded by this sum, taking expectations of the conditional bounds. For the total cost, group tests by
+\[
+            \epsilon\theta^{-k}\le g<\epsilon\theta^{-(k+1)},\qquad k\ge0 .
+\]
+Each band contains at most one test per group. The sum of the reply counts is at most a constant times
+\[
+       \frac{1}{\rho^2\epsilon^2}
+            \sum_{k\ge0}\theta^{2k}\big[\log(1/\alpha)+k+1\big].
+\]
+This proves the upper bound, including for paths on which mistakes occur.
+
+\paragraph{A matching obstruction.}
+Take maximizing vectors $x,y$ with weighted means zero and $H_\omega$ from Proposition~\ref{prop:shares}. Move $y$ toward the all-$B$ vector by the fraction $(h-H_\omega)/(B-H_\omega)$ to obtain $y'$ of mean $h$. Every coordinate changes by at most $C(h-H_\omega)$. The price $J$ for a coordinate pair increases by at most that change. Indeed the old common response to any scalar question has regret increasing by at most the change, by \eqref{eq:reg} and \eqref{eq:diamond}.
+
+Thus for each question the closest legal reported probabilities differ by at most $C\rho(h-H_\omega)/\delta$, by \eqref{eq:J} and \eqref{eq:pq}. When distinct, both bit probabilities in each law are at least $\zeta+\rho\delta\ge\delta$. Divide each probability difference by the sum of the two square roots to bound their difference. As on \pg{affinity}, the overlap $F_{\rm bit}$ then satisfies $1-F_{\rm bit}\le C'\rho^2(h-H_\omega)^2$. Since $F_{\rm bit}\ge2\delta$, the same upper bound with a larger constant holds for $-\log F_{\rm bit}$. Multiplying overlaps and using the necessary bound $2\sqrt\alpha$ proves Theorem~\ref{thm:separate-cost}.\hfill$\square$
+
+
+% @page many-rate | III | A budget independent of the number of groups
+\clearpage
+\phantomsection\label{pg:many-rate}
+\subsection{A budget independent of the number of groups}
+
+There is a difference between a bound for any fixed list of groups and one that remains useful when the list is extremely long. Here is a version of the separate-service result that allows an arbitrary finite number of groups.
+
+\begin{theorem}[Sampling types by their shares]\label{thm:many-cost}
+Under the assumptions of Theorem~\ref{thm:separate-cost} put $\tau=h-H_\omega>0$. There exist constants depending only on $B,\delta$ for which the minimum budget $N$ satisfies
+\[
+ c\frac{\log(1/\alpha)}{\rho^2\tau^2}
+ \ \le N\le\
+ C\frac{\log(1/\alpha)}{\rho^2\tau^2}\big(1+\log(1/\tau)\big)^2.
+\]
+The weights are known. The bound counts queries and makes no claim about computing $H_\omega$ efficiently. One may use any known upper bound for $H_\omega$ below $h$ in the sufficient budget and procedure, for instance $W$ when $h>W$.
+\end{theorem}
+
+\noindent The lower bound follows from \pg{separate-rate}. Its only possible dependence on the shares was through $1/(B-H_\omega)$, bounded by $1/(B-W)$ by Proposition~\ref{prop:many}.
+
+\paragraph{A quantity to average.}
+For one group of true gain $s_i$, write $f=\min(B,F)$ for the capped function of Lemma~\ref{lem:envelope}. Define
+\[
+               G_i=\min\{x\in[-B,B]: f(x)\ge s_i\}.
+\]
+This is the lowest gain compatible with $s_i$. If the weighted gain is at least $h$, we claim $\sum_i\omega_iG_i\ge\tau/L$ where $L=a^2$. Indeed a nonpositive mean would imply $\sum_i\omega_i f(G_i)\le H_\omega$ by the proof of Proposition~\ref{prop:shares}, which is impossible. Decrease coordinates until their weighted mean is zero. The resulting average of $f$ is at most $H_\omega$. It fell by at most $L$ times the original mean of the $G_i$, by the slope bound. This proves the claim.
+
+Suppose we could sample a group $i$ with probability $\omega_i$ and obtain \emph{any} value in $[G_i,s_i]$. Its expectation would be nonpositive in the lower hypothesis and at least $\tau/L$ in the upper one. Neither the exact value of $s_i$ nor the full vector of effects would be needed. We next construct an approximate version of this sampling rule.
+
+
+% @page multilevel | III | Estimate a sequence of small corrections
+\clearpage
+\phantomsection\label{pg:multilevel}
+\subsection{Estimate a sequence of small corrections}
+
+How much should we spend on a group chosen at random? Running a precise audit on every group sampled would be expensive. A coarse reading is cheap. It takes more replies to improve that reading by one digit, but the correction is usually small. We can therefore estimate the \emph{average correction} from fewer groups.
+
+Here is the precise argument, using the multilevel Monte Carlo method \cite{Giles}. Set $b_0=B-F(-B)=B+u$, $b_j=b_0\,2^{-j}$. For each level $j$ we will sample a group $i$ by its share and obtain a random left endpoint $A_j$ by the interval search on \pg{separate-cost}, stopping at excess $g\le b_j$. Thus $A_0=-B$. We need the following three estimates, with constants depending only on $B,\delta$.
+\begin{enumerate}
+\item Conditional on any group $i$, the expected distance of $A_j$ from $[G_i,s_i]$ is at most $C b_j$.
+\item Two searches on the same random group can share some of their replies so that the marginal laws are unchanged and $\EE[(A_{j+1}-A_j)^2]\le C b_j^2$.
+\item The number of replies for this pair of searches is at most $C\rho^{-2} b_j^{-2}$ on every path.
+\end{enumerate}
+We give the construction on the next two pages. First let us see why it suffices.
+
+\paragraph{The mean we need.}
+Choose $K\ge1$ least with $Cb_K\le\tau/(8L)$, taking $C\ge1$. By the preceding page, $\EE A_K$ is at most $\tau/(8L)$ on the lower hypothesis and at least $7\tau/(8L)$ on the upper one. Estimate the right side of the identity
+\[
+                      \EE A_K=-B+\sum_{j=0}^{K-1}\EE(A_{j+1}-A_j).
+\]
+For term $j$ take $n_j=\lceil C_1 K b_j^2/\tau^2\rceil$ independent pairs and use their average difference. Draw a fresh group for each pair. Take the different terms independently too. The estimate is unbiased for $\EE A_K$ and has variance at most
+\[
+                          \sum_{j=0}^{K-1} C b_j^2/n_j\le C\tau^2/C_1.
+\]
+Compare it with $\tau/(2L)$. By Chebyshev's inequality a sufficiently large $C_1$ makes both errors at most $1/4$. The total cost is at most $C_2\rho^{-2}(K^2/\tau^2+b_K^{-2})$. Take a majority of $O(\log(1/\alpha))$ independent decisions using Hoeffding's inequality. Since $b_K$ has order $\tau$ and $K=O(1+\log(1/\tau))$, we get the stated upper bound.
+
+% @page batch | III | Two searches on the same group
+\clearpage
+\phantomsection\label{pg:batch}
+\subsection{Two searches on the same group}
+
+The issue in the second estimate is subtle. When $s_i$ lies between the two cutoffs for a step, neither decision would exclude the truth. But if two searches take opposite branches early, the difference of their final estimates can be large. We want to suppress this discrepancy even when both decisions are permissible.
+
+\paragraph{Fix the question once at each node.}
+For every interval of excess $g>0$ choose the same rational question for all searches visiting that interval, as on \pg{separate-rate}. For its two local hypotheses the most adverse probabilities of a one are $M-\Delta/2$ on the low side and $M+\Delta/2$ on the high side. The gap satisfies $\Delta\ge c_0\rho g$. Keep the interval updates from \pg{separate-cost}. Only the way of voting changes.
+
+\paragraph{A rule for changing a vote.}
+In a level $j$ search at a node with $g>b_j$, let $d=\lfloor\log_2(g/b_j)\rfloor$. Draw batches numbered $r=0,\ldots,d$. Batch $r$ uses fresh replies, in number
+\[
+         m_r=\left\lceil C_3(r+1)^5/(\rho g)^2\right\rceil .
+\]
+Use its sample proportion $Y_r$. Start by voting high if $Y_0\ge M$, low otherwise. Set $w_0=0$. For each later batch put
+\[
+                    w_r=\frac{\Delta}{4}\left(1-\frac1{r+1}\right).
+\]
+Vote high above $M+w_r$ and low below $M-w_r$. Inside this closed band keep the previous vote. Use the last vote to update the interval.
+
+\paragraph{Two consequences.}
+If the true value requires a low vote, the mean of each batch is at most $M-\Delta/2$. An incorrect final high vote requires $Y_d\ge M-w_d$, hence an upward deviation of at least $\Delta/4$. The reverse case is the same. Thus at a node that still contains $s_i$, the chance of losing it is at most $C_4 2^{-4d}$ by Hoeffding, for a sufficiently large $C_3$.
+
+A level $j+1$ search visiting this same interval uses just one extra batch. Give both searches the same first $d+1$ batches. If the extra batch changes the vote then
+\[
+        |Y_{d+1}-Y_d|\ge w_{d+1}-w_d
+                         =\frac{\Delta}{4(d+1)(d+2)}.
+\]
+One proportion differs from the common mean by at least half this amount. Hoeffding bounds this probability by $4\exp(-c_1 C_3(d+1))$, since $(d+1)^5/[(d+1)^2(d+2)^2]\ge(d+1)/4$. Increasing $C_3$ makes this at most $C_4 2^{-4d}$ too. The argument makes no assumption on the location of the common mean.
+
+% @page paths | III | Why the corrections are cheap to estimate
+\clearpage
+\phantomsection\label{pg:paths}
+\subsection{Why the corrections are cheap to estimate}
+
+\paragraph{A bound valid on every path.}
+On a search path the excess $g$ decreases by a factor at most $\theta<1$ at each step. It stays nonnegative, since a step decreases it by at most $Lcg<g$. Increasing the left endpoint by $z$ consumes at least $z/L$ of the excess. Thus, starting from any interval $[l,r]$ of excess $g$, every later left endpoint lies in
+\[
+                               [l,l+Lg] .
+\]
+This remains true even after an incorrect vote. Also, if the current interval contains the truth $s_i$, then $l\le s_i$ and $l\ge G_i-Lg$. Indeed if $l<G_i$, we have $F(G_i)=s_i\le F(l)+g$ and can use the lower slope bound.
+
+\paragraph{Expected distance to the required interval.}
+On success the final left endpoint is within $Lb_j$ of $[G_i,s_i]$. If a first mistaken exclusion happens at a node of excess $g$, the preceding bounds show that the final distance is at most $Lg$. On every path, at most a constant number of nodes have a given $d$ because $\theta<1$. At each such node $g<2^{d+1}b_j$. Condition on the history up to arrival, before drawing the node's batches. The chance of a first error there is at most $C_4 2^{-4d}$. Sum over the nodes reached and take expectations. The expected distance is at most
+\[
+                 Lb_j+C_5 b_j\sum_{d\ge0}2^d 2^{-4d}\le C_6 b_j.
+\]
+
+\paragraph{Mean square difference of two levels.}
+Share the batches at common nodes until the paths split or the coarser search stops. Continue separately afterwards. At each common node each search receives precisely its required sequence of independent draws. If no split precedes the coarser stopping time, the two outputs differ by at most $Lb_j$. If they split at excess $g$, their difference is at most $Lg$. This time we condition on the joint history before the node's batches. Summing over the first split as before gives
+\[
+                 \EE[(A_{j+1}-A_j)^2]
+                      \le L^2 b_j^2+C_7 b_j^2\sum_{d\ge0}2^{2d}2^{-4d}.
+\]
+
+\paragraph{Number of replies.}
+The total cost of a node with index $d$ is at most $C_8(d+1)^6/(\rho g)^2$. Since $g\ge2^d b_j$, summing over the nodes costs at most
+\[
+                \frac{C_9}{\rho^2 b_j^2}\sum_{d\ge0}(d+1)^6\,4^{-d}.
+\]
+The next level costs at most four times the same upper bound. This proves all three estimates and completes the proof of Theorem~\ref{thm:many-cost}.\hfill$\square$
+
+% @page tree | III | When questions depend on earlier answers
+\clearpage
+\phantomsection\label{pg:tree}
+
+\section{When questions depend on earlier answers}\label{sec:adapt}
+
+The eight-reply audit repeats one question. Could we do better by listening to the first answer before choosing the next question? We adapt a two-point argument of the Seinari group \cite{Seinari} to the composite review test. The ordering of the two continuation errors is the essential step.
+
+Keep $u<w$, $\delta<J(u,w)$ and $\zeta<1/2$. A \emph{useful threshold} is a rational $t$ strictly between $u$ and $w$ for which \eqref{eq:pq} gives $p(t)+q(t)<1$. Think of the following simpler game. There are just two states, called low and high. Each question chooses a useful threshold and returns a fresh bit.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Probability of one & Probability of zero\\
+\midrule
+Low  & $p(t)$ & $1-p(t)$\\
+High & $1-q(t)$ & $q(t)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A tree tells us which question to use at each history and which state to report at each leaf. We can also randomize over trees. Write $\alpha,\beta$ for the error probabilities under low and high, respectively.
+
+\begin{theorem}[The finite decision tree]\label{thm:tree}
+For the scalar test $s\le u$ against $s\ge w$, the minimax error $E_N$ equals the infimum of $\max(\alpha,\beta)$ in the simpler game. Equivalently,
+\[
+                E_N=\max_{0\le x\le1}V_N(x)
+\]
+where $V_0(x)=\min(x,1-x)$ and \eqref{eq:dp} uses an infimum over the useful pairs $(p(t),q(t))$. Here $x$ is the prior probability assigned to low.
+\end{theorem}
+
+\paragraph{Why this needs proof.}
+A fixed list of questions with a monotone vote has its worst errors at the two boundary points. But a general tree might react badly to an \emph{improved} answer. For instance, it could be programmed to ignore convincing good news and act on a later unreliable prediction. We have to show that suitable optimal trees have the right monotonicity, even though the remaining questions depend on earlier replies.
+
+\paragraph{The lower bound.}
+Use the endpoints $u,w$ and the response construction on \pg{lower}. For an arbitrary slope, use the laws for the steepest line with the same zero if that line separates the two legal ranges. Otherwise use a common law. Such common bits can be simulated with private randomness. This produces a legal pair of fixed response functions for which any scalar strategy can be simulated in the simpler game.
+
+% @page monotone | III | Why the worst cases really are the endpoints
+\clearpage
+\phantomsection\label{pg:monotone}
+\subsection{Why the worst cases really are the endpoints}
+
+\paragraph{A finite menu.}
+First allow a finite nonempty list of useful thresholds. If $\delta=\zeta=0$ one reply distinguishes the hypotheses perfectly and the result is immediate. Otherwise both answers have positive probability in both states. Thus the least favorable prior, one that maximizes the minimum average error, is interior. At an endpoint that error is zero, while for an interior prior any finite tree has positive average error.
+
+The finite minimax theorem applied to the two states and all pure depth-$N$ trees gives a mixture of trees with both errors at most the value at this prior. Every tree receiving positive weight is optimal for this prior, since their weighted average attains the minimum. Each continuation must also be optimal for its updated prior. Otherwise replacing it would strictly reduce the original average cost.
+
+\paragraph{The two continuations.}
+At a node let $r$ be the current odds of low against high. A one changes the odds to $r_1=rp/(1-q)$ and a zero to $r_0=r(1-p)/q$. Usefulness says $r_1<r_0$. Write $(\alpha_i,\beta_i)$ for the error pair of the continuation after answer $i$. Optimality, tested against using the other continuation, gives
+\begin{align*}
+ r_1\alpha_1+\beta_1&\le r_1\alpha_0+\beta_0,\\
+ r_0\alpha_0+\beta_0&\le r_0\alpha_1+\beta_1 .
+\end{align*}
+Adding yields $\alpha_1\ge\alpha_0$, and the first inequality then gives $\beta_1\le\beta_0$.
+
+\paragraph{Return to the actual experiment.}
+Use the steepest threshold question at each node. On the lower hypothesis the chance of one is at most $p$. By induction from the leaves, each continuation's actual error is bounded by its low-state error. The combined error is at most $p\alpha_1+(1-p)\alpha_0$ because the larger error is attached to one. The upper hypothesis works the same way with zeros and $\beta_0\ge\beta_1$. This proves the upper bound for a finite list.
+
+\paragraph{Pass to all rational thresholds.}
+Exhaust the useful questions by increasing finite lists. Every pure finite tree occurs eventually. The minimum average errors therefore decrease pointwise to the infimum over all pure trees, which obeys the recursion in Theorem~\ref{thm:tree}. Convergence is uniform in $x$ since all these functions are $1$-Lipschitz, being infima of $x\alpha+(1-x)\beta$. Apply pointwise convergence on a finite mesh and then let its spacing go to zero. The maxima converge as well. Each prior's average error bounds the minimax error below, proving equality.\hfill$\square$
+
+% @page chords | III | Another proof that seven replies are insufficient
+\clearpage
+\phantomsection\label{pg:chords}
+\subsection{Another proof that seven replies are insufficient}
+
+For $h=0.21$ and the parameters of Theorem~\ref{thm:eight}, we give an independent arithmetic check on the lower bound. We work directly with the game of Theorem~\ref{thm:tree}, so we will only need to approximate the possible prior weights.
+
+In this game the minimum error with prior masses $(x,y)$ is an infimum of linear functions $A x+B y$, one for every strategy. We keep a lower bound that is the minimum of a finite list of such forms. At zero replies the list is $(1,0),(0,1)$.
+
+\paragraph{Remove the threshold from the recursion.}
+Write $v=(11/10)t/(0.21-t)$. The two error probabilities have the useful form
+\[
+ p=P+K/v,\qquad q=Q+Kv,\qquad
+ (P,Q,K)=(713/7000,13/140,33/700).
+\]
+Choose lines $(A,B)$ and $(a,b)$ minimizing the current bound after replies one and zero respectively. Since $p+q<1$, the prior odds $x/y$ decrease after a one and increase after a zero. By comparing the two lines at these two odds, $A\ge a$ and $B\le b$. The sum of their contributions is
+\[
+ x[a+P(A-a)]+y[B+Q(b-B)]+K\left[\frac{x(A-a)}v+y(b-B)v\right].
+\]
+The bracket at the right is at least $2\sqrt{xy(A-a)(b-B)}$. Minimize this lower bound over all ordered pairs of lines satisfying the two inequalities. Equal lines also cover an uninformative question. This gives a bound simultaneously for all questions, with no grid in $t$.
+
+\paragraph{Interpolate only in the prior.}
+Use prior masses $(s^2,1)$ for $s=(4/3)^j$, $-9\le j\le9$, rounding $\sqrt{(A-a)(b-B)}$ down to eight decimal places. Join consecutive values by linear forms, including the two coordinate rays with value zero. On each sector the form interpolates two lower bounds for a concave, homogeneous function, so is a lower bound throughout the sector. Indeed, a vector in the sector is a nonnegative linear combination of the two boundary vectors. Concavity and homogeneity give the asserted inequality for that combination. The minimum of all twenty forms is therefore valid everywhere. This is the list for the next step.
+
+The file \texttt{chords.py} does these computations with rational numbers and integer square roots. At equal priors, rounding the resulting lower bounds down for display gives
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$n$ & 1 & 2 & 3 & 4 & 5 & 6 & 7\\
+$10^8$ times bound & 14450000 & 12407102 & 5653231 & 4532527 & 2392926 & 1838064 & 1038075\\
+\bottomrule
+\end{tabular}
+\end{center}
+The average error after seven replies is at least $0.01038075$, again above one percent. All square roots in this calculation can be rounded down by integer square root after scaling the radicand by $10^{16}$ and taking its floor.
+% @page brackets | III | Exact budgets for four sizes of improvement
+\clearpage
+\phantomsection\label{pg:brackets}
+\subsection{Exact budgets for four sizes of improvement}
+
+\begin{theorem}[Four exact audit budgets]\label{thm:budgets}
+For the hypotheses $d\le 0$ and $d\ge h$ with $B\ge h$, set $\delta=0.01$ and $\zeta=0.05$. The least budget for both errors to be at most $0.01$ is $8$ for $h=0.21$, $17$ for $h=0.10$, $37$ for $h=0.07$ and $203$ for $h=0.05$. More precisely, the minimax errors $E_N$ of Theorem~\ref{thm:tree} lie in the indicated closed intervals.
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$h$ & $N$ & Bounds on $E_N$ & $N+1$ & Bounds on $E_{N+1}$\\
+\midrule
+$0.21$ & 7   & $[.010630,.010638]$ & 8   & $[.008410,.008443]$\\
+$0.10$ & 16  & $[.011343,.011388]$ & 17  & $[.009105,.009121]$\\
+$0.07$ & 36  & $[.010628,.010682]$ & 37  & $[.009735,.009797]$\\
+$0.05$ & 202 & $[.010026,.010137]$ & 203 & $[.009875,.009969]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\paragraph{Eliminate the threshold.}
+Write $H=100h$ and $r=t/(h-t)$. Set
+\[
+ (T,P,Q,R,S)=(1000H,59H+900,50H+900,900,9(H+100)).
+\]
+Then \eqref{eq:pq} becomes $p=(P+R/r)/T$ and $q=(Q+Sr)/T$. For prior masses $(x,y)$ use the homogeneous risk $[V_n](x,y)$ defined on \pg{certificate}. It is concave and nondecreasing in each mass, being an infimum of nonnegative linear forms. Suppose we have lower bounds for the continuation risk, given on successive intervals of the odds $x/y$ by linear forms of decreasing slope and increasing intercept.
+
+A one lowers the odds and a zero raises them. Let the applicable forms be $Ax+By$ after a one and $ax+by$ after a zero. Then $L=A-a\ge0$ and $J=b-B\ge0$. The two continuation bounds in \eqref{eq:dp} add to
+\begin{align*}
+  x(a+pL)+y(B+qJ)
+   &= x(a+PL/T)+y(B+QJ/T)+(xRL/r+ySJr)/T\\
+   &\ge x(a+PL/T)+y(B+QJ/T)+2\sqrt{xyRSLJ}/T .
+\end{align*}
+Minimize the last expression over possible pairs of intervals. Also allow ignoring the question. This gives a lower bound for every first question at once.
+
+\paragraph{Which intervals need checking?}
+Take $\ell$ equal to $0.14$, $0.28$, $0.43$ or $0.70$ for $H$ equal to $21$, $10$, $7$ or $5$ respectively. Both ratios $p/(1-q)$ and $q/(1-p)$ exceed $\ell$. To see this, note that $R/r+\ell Sr\ge2\sqrt{\ell RS}>\ell(T-Q)-P$, and the exchanged inequality holds as well. Thus after a one the odds are between $\ell x/y$ and $x/y$, and after a zero between $x/y$ and $x/(\ell y)$. These restrictions shorten the calculation.
+
+% @page reproducible-bounds | III | Computing the bounds with integers
+\clearpage
+\phantomsection\label{pg:reproducible-bounds}
+\subsection{Computing the bounds with integers}
+
+\paragraph{Lower bounds by chords.}
+The file \texttt{brackets.py} works with $G=10^7$, $D=10^{14}$, and the $241$ prior pairs
+\[
+  (x,y)=(s_j^2,G^2),\qquad
+  s_j=\left\lfloor G(25/24)^j\right\rfloor,\quad -120\le j\le120.
+\]
+Multiply all risks by $D$. Start with $D\min(x,y)$. At each stage hold $y=G^2$ fixed. Include the origin $(0,0)$ in the plot of scaled risk against $x$. Join sampled lower bounds by chords, skipping points to keep the slopes decreasing, and extend the maximum horizontally to the right. Every chord lies below the true risk by concavity, and the horizontal extension is valid by monotonicity. By homogeneity each chord defines a lower bound $Ax+By$ throughout its interval of odds.
+
+Round both coefficients down to integers. The slopes still decrease weakly and the intercepts increase weakly, as checked by the program. At every grid point evaluate the bound on the previous page for the indicated pairs of chords. Since $\sqrt{xy}=s_jG$, round $\sqrt{RSLJ}$ down by integer square root, and round the result after division by $T$ down to an integer. Take the minimum, including the previous bound at the same point for ignoring the reply. Repeat. Dividing each final value by $D(x+y)$ and taking the maximum over the grid gives the lower bounds in Theorem~\ref{thm:budgets}.
+
+\paragraph{Upper bounds by constructing trees.}
+A separate list records attainable upper bounds on both errors. The terminal choices have pairs $(1,0)$ and $(0,1)$. For a tree using continuations with bounds $(A,B)$ after a one and $(a,b)$ after a zero, require $A>a$ and $B<b$. With $L=A-a$ and $J=b-B$, bounds for the new tree are
+\[
+                        (a+pL,\ B+qJ).
+\]
+Indeed the first error increases with the probability of a one, and the second with that of a zero. Use ceilings in units of $1/D$. These bounds hold throughout the two hypotheses.
+
+To find useful trees the program tries pairs from neighboring grid points. It chooses $t$ near equality in the arithmetic--geometric mean inequality above, rounds $t$ to six decimals, checks $p+q<1$ and evaluates the actual bounds for that rounded threshold. The search need not be exhaustive for an upper bound. Finally one may randomize once between two trees to equalize their errors. The resulting upper bounds complete the proof.\hfill$\square$
+
+\smallskip
+\noindent For example, \texttt{python brackets.py --policy 21 8} outputs an eight-reply tree with both errors at most $0.008443$. The fixed lottery on \pg{eight} is easier to administer and already achieves the requested one percent.
+
+% @page adaptive | III | When two adaptive queries beat a fixed schedule
+\clearpage
+\phantomsection\label{pg:adaptive}
+\subsection{When two adaptive queries beat a fixed schedule}
+
+Haslam and the Seinari group \cite{Haslam,Seinari} study the advantage of adaptation in a related two-point experiment. Here we give explicit thresholds and a short proof of a strict separation for our asymmetric, composite review test. The numerical gain is small. Its significance is that no general principle allows one to freeze the questions in advance.
+
+Consider the same one-sided test with $h=0.21$, $\delta=0.01$ and
+$\zeta=0.05$. We take the decision to switch to be 1. Write
+$p(t)$ and $q(t)$ from \eqref{eq:seven} for the largest chances of the wrong
+answer under the two respective hypotheses.
+
+\begin{proposition}[Two queries]\label{prop:two-switch-queries}
+There is a two-query adaptive procedure with both error probabilities
+below $0.131$. Every nonadaptive procedure using at most two queries has
+worst error above $0.1313$, even if it randomizes its schedule and decision.
+\end{proposition}
+
+\begin{proof}
+Ask first at $t=0.10$. If the answer is one, lower the second threshold
+to $0.065$. If the answer is zero, raise it to $0.15$. Follow the second
+answer. Thus a favorable first answer makes it easier to obtain a favorable
+second answer. The converse holds for an unfavorable answer.
+
+The bounds in the following table follow directly from the two regret
+inequalities.
+\begin{center}
+\begin{tabular}{lrrr}
+\midrule
+Experiment & $t$ & $p(t)$ & $q(t)$\\
+\midrule
+First & $0.10$ & $149/1000$ & $7/50$\\
+After one & $0.065$ & $2567/13000$ & $3367/29000$\\
+After zero & $0.15$ & $119/1000$ & $89/400$\\
+\midrule
+\end{tabular}
+\end{center}
+Write $p,q$ for the first row and $p_i,q_i$ for the row used after $i$.
+Since $p_1>p_0$ and $q_1<q_0$, the two errors are bounded by
+\[
+ p p_1+(1-p)p_0=\frac{84949}{650000},\qquad
+ (1-q)q_1+q q_0=\frac{379897}{2900000}.
+\]
+Both are strictly below $0.131$.
+
+\paragraph{What can a fixed schedule do?}
+Assign the two least favorable machines prior weights
+$x=29/60$ and $y=31/60$. The larger conditional error is always at least
+the average with these weights. Fix the seed of a nonadaptive schedule.
+Under the least favorable response laws, its useful answers are independent
+bits with error probabilities $p(t),q(t)$ for thresholds fixed before
+sampling. Complement answers when necessary. Other answers can be
+simulated with private randomness.
+
+A Bayes rule picks the hypothesis with larger prior times likelihood.
+Changing an answer from zero to one increases the likelihood ratio in
+favor of switching. A Bayes rule can therefore be chosen increasing in
+both bits. There are only six increasing Boolean functions of two bits.
+Two are constant, two copy a single bit, and the others are AND and OR.
+
+% @page fixed | III | Ruling out all fixed schedules of length two
+\clearpage
+\phantomsection\label{pg:fixed}
+\subsection{Ruling out all fixed schedules of length two}
+
+For a single answer or two answers followed by AND or OR we can make a change of variable that turns the two error probabilities into very simple functions.
+
+Use the variable $v=\sqrt{1+h}\,t/(h-t)$. Direct substitution gives
+\[
+ p=A+k/v,\qquad q=C+kv,\qquad
+ (A,C,k)=\left(\frac{713}{7000},\frac{13}{140},\frac{33}{700}\right).
+\]
+For this lower bound enlarge the rational choices to the closed real interval cut out by $p+q\le1$. A constant rule costs at least $\min(x,y)$.
+A single bit costs
+$xA+yC+k(x/v+yv)\ge xA+yC+2k\min(x,y)>0.1313$.
+
+For AND at parameters $u,v$ the cost is
+\[
+ xp(u)p(v)+y\{q(u)+q(v)-q(u)q(v)\},
+\]
+where $p,q$ are now viewed as functions of the new parameter.
+At fixed $uv$ the expression depends on $u+v$ with positive coefficient
+$k\{xA/(uv)+y(1-C)\}$. Replacing $u,v$ by their geometric mean therefore
+cannot increase the cost. It suffices to minimize
+\[
+ f(v)=xp(v)^2+yq(v)(2-q(v)).
+\]
+OR is the same calculation after exchanging the hypotheses and
+complementing both bits, which exchanges $(x,A)$ with $(y,C)$ and
+replaces $v$ by $1/v$.
+
+Here are details of a short rational check for the two minima.
+At either endpoint of the allowed interval the answer laws coincide,
+so the cost is at least $\min(x,y)$. The function
+\[
+ g(v)=f'(v)/(2k)=y(1-C-kv)-x(A/v^2+k/v^3)
+\]
+is strictly concave on $v>0$. It starts negative and ends negative.
+Its only possible interior minimum point for $f$ is the first zero of
+$g$. In each row of the following table the indicated two endpoints are
+admissible, and direct substitution gives the displayed inequalities.
+\begin{center}
+\begin{tabular}{lccccc}
+\midrule
+Case & $l$ & $u$ & $g(l)$ & $g(u)$ &
+$xp(u)^2+yq(l)(2-q(l))$\\
+\midrule
+AND & $0.46$ & $0.47$ & $<0$ & $>0$ & $>0.1313$\\
+OR, after exchange & $0.48$ & $0.49$ & $<0$ & $>0$ & $>0.1313$\\
+\midrule
+\end{tabular}
+\end{center}
+The last column bounds $f$ from below throughout the bracket because
+$p$ decreases and $q$ increases. All six possibilities therefore have a
+common lower bound strictly greater than $0.1313$. Averaging over the
+schedule's seed preserves the bound.
+\end{proof}
+
+The improvement established here is small. It shows that a conclusion
+about the best exponential rate as the budget grows need not hold at a
+particular finite budget.
+
+% @page gap | III | Why a smaller target can cost many more replies
+\clearpage
+\phantomsection\label{pg:gap}
+\subsection{Why a smaller target can cost many more replies}
+
+The exact budgets in Theorem~\ref{thm:budgets} range from eight to over two hundred. We can explain the rise by a single number, the widest gap between the reported probabilities on the two sides. Suppose $\delta<J(u,w)$. From \eqref{eq:J} and \eqref{eq:pq} the supremum of $1-p(t)-q(t)$ over useful thresholds is
+\begin{equation}\label{eq:gamma}
+                \Gamma=\rho\left(1-\frac{\delta}{J(u,w)}\right).
+\end{equation}
+The next estimate applies simultaneously to all thresholds, noise levels, regret allowances and budgets. It gives an order of magnitude. For exact integer answers we used the more detailed recursion.
+
+\begin{theorem}[Uniform bounds in terms of the gap]\label{thm:gap}
+For $0<\Gamma<1$ and $N\ge1$, the minimax error of the test of $s\le u$ against $s\ge w$ satisfies
+\[
+       \tfrac14(1-\Gamma^2)^{16N}\ \le\ E_N\
+                      \le (1-\Gamma^2)^{N/2}.
+\]
+For $0<\alpha\le0.1$ the least budget making both errors at most $\alpha$ has order
+\[
+                  1+\frac{\log(1/\alpha)}{-\log(1-\Gamma^2)}
+\]
+with absolute comparison constants. If $\Gamma=1$ a single answer suffices.
+\end{theorem}
+
+\paragraph{The audit table revisited.}
+With a target of five points the midpoint question has two error probabilities at most $0.419$. The chance of a one is thus at most $0.419$ under the lower hypothesis and at least $0.581$ under the upper one. The gap is $0.162$. For ten points the corresponding numbers are $0.239$ and $0.761$, with gap $0.522$. A sample proportion fluctuates on a scale of $1/\sqrt N$. The smaller gap requires substantially more precise measurement.
+
+More generally $\Gamma^2\le-\log(1-\Gamma^2)\le2\Gamma^2$ when $\Gamma\le1/2$. At fixed confidence the cost therefore grows as $\Gamma^{-2}$ near the boundary. For $u=0,w=h$ and fixed positive $\delta$, the function $J(0,h)$ has a positive derivative at the critical $h_0=4\delta/(1-\delta)^2$ when $h_0<B$. By the mean value theorem the cost as $h$ decreases to $h_0$ is of order
+\[
+                          \frac{1}{\rho^2(h-h_0)^2}.
+\]
+This last comparison allows constants depending on $\delta$.
+
+% @page affinity | III | How much overlap can a single answer remove?
+\clearpage
+\phantomsection\label{pg:affinity}
+\subsection{How much overlap can a single answer remove?}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+For a useful threshold suppress $t$ and let $g=1-p-q>0$. The overlap used on \pg{confidence} for the two bit laws is
+\[
+                F=\sqrt{p(1-q)}+\sqrt{(1-p)q}.
+\]
+It lies between $1-g$ and $\sqrt{1-g^2}$. The first bound follows by replacing each geometric mean by the smaller term. For the second, write the sum of absolute differences of the two laws as a sum of products of differences and sums of square roots. Cauchy--Schwarz gives $2g\le\sqrt{(2-2F)(2+2F)}$.
+
+Repeat one question. On each answer string choose the endpoint law assigning it larger probability, breaking ties consistently. Each error is at most the sum of the geometric means of the two string probabilities. Independence makes this sum $F^N$. The decision is increasing in the number of ones, so the bound holds on both composite hypotheses. Taking rational thresholds with $g\to\Gamma$ proves the upper bound for the infimum.
+
+For the converse we claim $F\ge(1-\Gamma^2)^8$ at every useful threshold. For $\Gamma\ge1/2$, already $F\ge1-\Gamma\ge(1-\Gamma^2)^3$, since $(1-\Gamma)^2(1+\Gamma)^3$ decreases from $27/32$ on this range.
+
+For $\Gamma\le1/2$, evaluate \eqref{eq:J} at the midpoint to get $J(u,w)\ge(w-u)/8$. Hence
+\[
+       \min(p,q)\ge\zeta+\frac{\rho\delta}{w-u}
+                 \ge (1-\Gamma)/8\ge1/16 .
+\]
+Since $p+q<1$ the same lower bound holds for both complementary probabilities. The sum of each pair of square roots is at least $1/2$. Consequently
+\[
+  1-F=\tfrac12\big[(\sqrt p-\sqrt{1-q})^2+
+                  (\sqrt{1-p}-\sqrt q)^2\big]\le4g^2 .
+\]
+Also $F\ge1-g\ge1/2$, so $-\log F\le(1-F)/F\le8\Gamma^2$. This proves the claim.
+
+Theorem~\ref{thm:tree} allows us to use these answer laws against any adaptive procedure. As in the proof on \pg{confidence}, the transcript overlap is at least $(1-\Gamma^2)^{8N}$. Grouping by the final decision can only increase it. If the larger error is $e$, the grouped overlap is at most $2\sqrt e$. This gives the lower bound. Taking logarithms proves the budget comparison, using a strict upper bound below $\alpha$ to allow for rational approximation. Finally $\Gamma=1$ forces $\delta=\zeta=0$.
+\end{proof}
+
+% @page exponent | III | What survives at large budgets
+\clearpage
+\phantomsection\label{pg:exponent}
+\section{What survives at large budgets}\label{sec:exponent}
+
+At two queries the order in which information arrives matters. At exponential scale a single repeated experiment suffices. The principle for two simple hypotheses is a result of controlled sensing \cite[Proposition~1]{Controlled}. We include the argument to deal explicitly with the continuum of possible designs and the two composite hypotheses here.
+
+For $0<a,b<1$ let
+\[
+ \kl(a,b)=a\log(a/b)+(1-a)\log((1-a)/(1-b)).
+\]
+This is the expected log likelihood ratio for a bit of bias $a$ against one of bias $b$, using natural logarithms. For each useful $t$ set $p=p(t)$ and $b=1-q(t)$. Exclude the case $\delta=\zeta=0$ for the moment. Then $0<p<b<1$. There is a unique $r_t\in(p,b)$ with
+\begin{equation}\label{eq:C}
+            C_t=\kl(r_t,p)=\kl(r_t,b).
+\end{equation}
+Indeed the difference is the affine function $r\log(b/p)+(1-r)\log((1-b)/(1-p))$, negative at $p$ and positive at $b$. Strict positivity of $\kl(a,b)$ for $a\ne b$ follows from $\log x\le x-1$.
+
+\begin{theorem}[Best exponential rate]\label{thm:exponent}
+Suppose $\delta<J(u,w)$ and at least one of $\delta,\zeta$ is positive. For the errors in Theorem~\ref{thm:tree},
+\[
+             \lim_{N\to\infty}-\frac1N\log E_N
+                      = C_*:=\sup_{t\ \mathrm{useful}}C_t .
+\]
+Repeating one rational threshold achieves any strictly smaller positive rate for large enough budgets. When $\delta=\zeta=0$ a single useful question is exact.
+\end{theorem}
+
+\paragraph{Achievability.}
+Repeat $t$ and decide high when the fraction of ones is at least $r_t$. At the low endpoint the error probability for bias $p$ is at most $\exp(-N\kl(r_t,p))$. To see this directly let $S$ be the sum of $N$ bits. For $l>0$ apply Markov's inequality to $e^{lS}$ to obtain
+\[
+      \PP_p(S\ge Nr_t)\le e^{-lNr_t}(1-p+pe^l)^N .
+\]
+Substitute $e^l=r_t(1-p)/(p(1-r_t))$. The lower tail at $b$ has the same bound by complementing every bit. Monotonicity extends the bounds to the two composite hypotheses. Now take the supremum of achievable rates.
+
+% @page change | III | An auxiliary experiment for the converse
+\clearpage
+\phantomsection\label{pg:change}
+\subsection{An auxiliary experiment for the converse}
+
+It remains to bound the performance of every adaptive procedure. By Theorem~\ref{thm:tree} it suffices to discuss the two states. Fix any auditor and write $P_0,P_1$ for its two transcript laws including its private seed.
+
+\paragraph{Make the answers hard to interpret.}
+Keep the auditor and its randomization unchanged. In a third experiment, whenever it asks $t$, draw the answer with probability $r_t$ of a one. Call the resulting law $Q$. This law is a proof device. It need not arise from a single admissible workflow. It was chosen to be equally far, in the sense of \eqref{eq:C}, from the two possible answer laws at every step.
+
+Fix $i=0$ or $1$. Let $Z_j$ be the logarithm of the probability that $Q$ assigns to the observed $j$th answer, divided inside the logarithm by the probability that $P_i$ assigns to that same answer, in each case given the past. The product rule for the probability of a sequence gives
+\[
+              \log\frac{dQ}{dP_i}=\sum_{j=1}^N Z_j .
+\]
+There is no factor for the seed. Once it and the previous answers are specified, the auditor names the same question under both laws. Procedures that stop early can be padded with unused replies.
+
+\paragraph{Control fluctuations.}
+Given the seed and past answers, the mean of $Z_j$ under $Q$ is $C_{t_j}\le C_*$. All probabilities of either bit are bounded away from zero uniformly in useful thresholds, by $\zeta+\rho\delta/(2B)>0$ for the endpoint error probabilities and hence for their complements and intermediate probabilities. Thus $|Z_j|$ is uniformly bounded.
+
+Subtract from each $Z_j$ its conditional mean. The resulting terms have zero pairwise covariances, since an earlier term is known when computing the conditional mean of a later one. Their sum has variance at most a constant times $N$. Chebyshev's inequality gives, for each $\epsilon>0$ and both $i$, uniformly in the auditor,
+\[
+       Q\left\{\log\frac{dQ}{dP_i}>N(C_*+\epsilon)\right\}=O(1/N).
+\]
+
+\paragraph{Return to one of the actual laws.}
+Under $Q$ at least one of the two decisions has probability at least $1/2$. Choose $i$ for which that decision is an error. For all sufficiently large $N$ the error and the complementary likelihood bound hold together with $Q$-probability at least $1/3$. On this intersection $dP_i/dQ\ge\exp(-N(C_*+\epsilon))$. Hence the larger error is at least $\exp(-N(C_*+\epsilon))/3$. Let $\epsilon$ decrease to zero to finish the proof.\hfill$\square$
+
+% @page expected | III | Randomization close to the best mean loss
+\clearpage
+\phantomsection\label{pg:expected}
+\section{Randomization close to the best mean loss}\label{sec:expmean}
+
+For the choice problem, copying a single uncorrupted recommendation already achieves expected cost $\delta$ when $0<\delta<B/2$. It is tempting to handle transmission errors by majority vote. But even knowing that the player recommends one with probability $0.51$ does not justify choosing one with certainty. At $s=-\delta/0.51$, if this value is in range, the player would be within the regret allowance while the majority decision would cost almost $2\delta$.
+
+\begin{theorem}[Excess above the limiting mean loss]\label{thm:expmean}
+Suppose $0<\delta<B/2$, set $\gamma=\min\{\delta,1-2\delta/B\}$ and let $N\ge1$. In the scalar choice problem
+\begin{equation}\label{eq:exponential}
+ \frac{\delta\zeta}{2}\left(\frac{\gamma}{3e}\right)^{64(1+N\rho^2)}
+       \ \le\ R_N-\delta\ \le\
+                   8\zeta\exp(-2N\rho^2\delta^2).
+\end{equation}
+For fixed $B,\delta$ and any $\zeta_0>0$, uniformly for $\zeta_0\le\zeta<1/2$, the cost of attaining expected loss $\delta+\tau$ has order $\rho^{-2}\log(1/\tau)$ as $\tau\downarrow0$.
+\end{theorem}
+
+\paragraph{Upper bound.}
+Repeat the comparison of advantage $s$. If $Y$ is the reported fraction of ones, choose action one with probability
+\[
+             H(Y)=\min\{1,\max\{0,(Y-\zeta)/\rho\}\}.
+\]
+The formula corrects the transmission bias, then clips the result to the range of probabilities. Since $H(1-y)=1-H(y)$, for either sign of $s$ the chance of choosing the worse action is $f(p)=\EE H(Y')$, where $p$ is the underlying chance of a wrong recommendation and $NY'$ is binomial with bias $\zeta+\rho p$.
+
+Without clipping the mean would be $p$. Clipping below zero can raise it. By integrating the lower tail and applying Hoeffding's inequality \cite{Hoeffding}, for $p\ge\delta$ we get
+\begin{align*}
+ f(p)-p
+ &\le \int_0^{\zeta/\rho}\exp(-2N\rho^2(p+t)^2)\,dt\\
+ &\le e^{-2N\rho^2\delta^2}
+             \min\{\zeta/\rho,\sqrt{\pi/(8N\rho^2)}\}.
+\end{align*}
+For $p<\delta$ use $f(p)\le f(\delta)$ by monotonicity. Multiply by $|s|\le1$ and use $p|s|\le\delta$. If $\zeta\le1/4$ the prefactor is at most $2\zeta$. If $\zeta>1/4$ and $N\rho^2\ge1$, it is at most $4\zeta$. Otherwise the upper bound in \eqref{eq:exponential} exceeds one.
+
+% @page simulation | III | Hiding every question in repeated readings of one bit
+\clearpage
+\phantomsection\label{pg:simulation}
+\subsection{Hiding every question in repeated readings of one bit}
+
+To prove the other inequality we construct an entire interval of hard pairs. A procedure close to optimal on all these pairs must approximately reproduce a continuum of probabilities from noisy samples.
+
+Put $l=(1-\gamma)/2,\ w=(1+\gamma)/2$ and take $l\le p\le w$. Consider the two possible values
+\[
+                   s_-=-y=-\delta/p,\qquad s_+=x=\delta/(1-p).
+\]
+Both lie in $[-B,B]$ by the choice of $\gamma$. Giving action one probability $p$ spends exactly $\delta$ at either value for the question with advantage $s$. We will answer every other question by processing this one bit in a way independent of $p$.
+
+\begin{lemma}[A simulation for all lotteries]\label{lem:simulation}
+For each $p\in[l,w]$ there is a common legal response function at $s_-,s_+$. Every query under this function can be simulated from one fresh bit of bias $\zeta+\rho p$ and private randomness, by a rule independent of $p$.
+\end{lemma}
+
+\begin{proof}
+Take a question $c+bs$. We may complement the output to ensure $b\ge0$. First suppose $c\ge0$. Put $k=(w-\delta)/\delta>0$. Before reporting errors use action one with probability
+\[
+                              P=\frac{p+kc}{1+kc}.
+\]
+This means retaining a bit of bias $p$ with probability $1/(1+kc)$ and otherwise saying one. At either parameter the advantage lies between $c-(1-c)y$ and $c+(1-c)x$ since $b\le1-c$. For a positive advantage the regret is at most
+\[
+           (1-P)\big(c+(1-c)x\big)
+              =\frac{c(1-p)+(1-c)\delta}{1+kc}\le\delta ,
+\]
+using $1-p\le w$. For a negative advantage we require $P((1-c)y-c)\le\delta$. After multiplication by $p(1+kc)$ this follows by dropping a nonpositive quadratic term in $c$ and using
+\[
+      k\delta(1-p)\le(w-\delta)w\le l(l+\delta)\le p(p+\delta).
+\]
+The middle inequality is $w^2-l^2=\gamma\le\delta$.
+
+For $c<0$ reflect $s$ and complement the outcome. The pair is reflected into the pair for $1-p$, the question becomes $-c+bs$, and $1-p$ remains in $[l,w]$. Finally, a reporting flip commutes with complementation. When substituting a constant for the input bit, simply corrupt that constant with fresh probability $\zeta$. Thus the construction can use already corrupted input bits as asserted.
+\end{proof}
+
+% @page polynomial | III | Why noise prevents exact attainment at finite cost
+\clearpage
+\phantomsection\label{pg:polynomial}
+\subsection{Why noise prevents exact attainment at finite cost}
+
+Set $t=2p-1$. By Lemma~\ref{lem:simulation}, even an adaptive strategy can be run on $N$ independent signs with chance $(1+\rho t)/2$ of a plus. For each string $\sigma\in\{-1,1\}^N$ let $a_\sigma$ be its probability of choosing action one, averaging over private randomness. Thus this probability as a function of the parameter is the polynomial
+\[
+                 G(t)=2^{-N}\sum_\sigma a_\sigma
+                          \prod_{j=1}^N(1+\rho t\sigma_j).
+\]
+At the two models the risks are $\delta G(t)/p$ and $\delta(1-G(t))/(1-p)$. Their maximum is at least $\delta+\delta|G(t)-p|$. Define $L(t)=(1+t)/2$. We need a lower bound on the largest difference of $G$ and $L$ on $[-\gamma,\gamma]$.
+
+\paragraph{A quick proof for fixed noise.}
+At $t_*=\min(2,1/\rho)$ the input probabilities are still legitimate, so $G(t_*)\le1$ whereas $L(t_*)\ge1+\zeta$. An exact match on our interval would be a polynomial identity and is therefore impossible for positive noise. Interpolating at $N+1$ equally spaced points already gives an exponential lower bound for fixed noise.
+
+\paragraph{Keeping track of the noise dependence.}
+Use instead $m=\min\{N+1,\lceil64(1+N\rho^2)\rceil\}$ equally spaced nodes on $[-\gamma,\gamma]$. Put $d=m-1$. In Lagrange interpolation at $t_*$ every numerator factor has magnitude at most three. The sum of the absolute interpolation weights is at most
+\[
+              \left(\frac{3d}{2\gamma}\right)^d
+                 \sum_{j=0}^d\frac{1}{j!(d-j)!}
+                    \le (3e/\gamma)^d .
+\]
+For $m=N+1$ the remainder is zero. Otherwise $\rho\le1/8$ and $\zeta\ge7/16$. For complex $z$ the triangle inequality followed by the root mean square bound on $|1\pm\rho z|$ gives
+\[
+ |G(z)|\le\left(\frac{|1+\rho z|+|1-\rho z|}{2}\right)^N
+          \le(1+\rho^2|z|^2)^{N/2}.
+\]
+Cauchy's estimate on radius-six circles about points of $[-\gamma,2]$ bounds $|G^{(m)}|/m!$ by $e^{32N\rho^2}6^{-m}$. Thus the real interpolation remainder for $G-L$ is at most $e^{32N\rho^2}2^{-m}<\zeta/2$. Some node has error at least $(\zeta/2)(\gamma/(3e))^d$. Since $d\le64(1+N\rho^2)$, multiplying by $\delta$ proves \eqref{eq:exponential}.\hfill$\square$
+
+% @page scope | End | What this resolves for the MAIS questions
+\clearpage
+\phantomsection\label{pg:scope}
+\renewcommand{\running}{Scope and further reading}
+\section{What this resolves for the MAIS questions}\label{sec:scope}
+
+Levine's survey \cite{Levine} and the agenda \cite{MAIS} build on the work of Richens and Everitt \cite{Richens}. The basic insight is that the point at which a good action changes can identify an interventional probability. A sampled reply replaces a known policy by a statistical experiment. Three distinctions locate the results of this paper.
+
+\paragraph{\mais{2}, Problem 4.5. Sampled actions.}
+How many queries suffice for worst expected loss at most $\eta$ in graph and conditional-table recovery? The agenda allows an auditor to choose a set of visible inputs as well as a lottery, and to sample the action at a named value of those inputs. Regret is averaged over the possible visible inputs for that task. Our hidden-input game is the special case with the empty set of visible inputs.
+
+Theorem~\ref{thm:full} gives a direct finite upper bound for the parity reward with arbitrary acyclic graphs and a margin on edges. Because we use the empty mask, that upper bound remains valid when additional masks are available. For the full parity class, the companion \cite{Companion}, Theorems A and E, gives the sharp order. Fix $m\ge2$, all variables in the parity, any proper subset available to observe, and $0<\lambda<1/3$. For small $\delta$ the limiting minimax expected error is
+\[
+             r=\frac{2(1-\lambda)\delta}{(1+\delta)^2}.
+\]
+For small $\eta>r$ the least budgets for expected loss at most $\eta$ and for loss at most $\eta$ with probability at least $0.9$ both have order
+\[
+       (1-2\zeta)^{-2}
+          \left(\log(1/\eta)+\left(\frac{\delta}{\eta-r}\right)^2\right).
+\]
+The constants here can depend on the fixed class. Theorem B there gives results for more general rewards and masks under additional regularity assumptions. These bounds do not give matching rates for expected loss on every such class.
+
+\paragraph{\mais{35}, Problem 5.3. Two hidden variables.}
+The agenda asks about recovery when one of the two directions is required, with positive edge strength. The companion, Theorems C and D, treats the full two-direction family with nonconstant reward differences along every row and column and $0<\lambda<1/4$. It distinguishes two rates for expected loss and rules out an exact Shannon-capacity multiplier in a parity example. Its classification does not cover every compact subfamily. Haslam \cite{Haslam} subsequently proposed a variational treatment of compact classes. Our reviewer problem allows independence and arbitrarily weak arrows. Theorem~\ref{thm:review} answers a different question on this larger class, for the specified causal effect.
+
+% @page contributions | End | Identifiability, application and limitations
+\clearpage
+\phantomsection\label{pg:contributions}
+\subsection{Identifiability, application and limitations}
+
+\paragraph{\mais{27}, Problem 4.6. How much ambiguity can remain?}
+The agenda asks for the leading size of compatible sets and when an edge of specified strength must survive. In the full parity class of the preceding page, Theorem E of the companion gives compatible diameter $2r$ at small regret. For $\lambda\le h\le1-2\lambda$, every edge of strength at least $h$ survives in every compatible model exactly when
+\[
+                              \delta<\frac{\sqrt{1+h}-1}{\sqrt{1+h}+1}.
+\]
+This equals the boundary in Corollary~\ref{cor:boundary} at $u=0,w=h$. The same comparison of the endpoints $0,h$ occurs in two different problems. One concerns the presence of an edge. The other concerns the size of the gain from moving the reviewer. We do not infer the latter merely from the presence of the former.
+
+\paragraph{Relation to previous arguments.}
+The common-regret calculation on \pg{threshold} and the distinction between diameter and minimax error are closely related to work of Sneiderman \cite{Sneiderman} and Xu \cite{Xu}. Haslam \cite{Haslam} studies a sharp threshold and the value of adaptive questions for two hypotheses. The two-point recursion in \cite{Seinari} uses closest admissible probabilities and ordered continuation risks. In Theorem~\ref{thm:tree} the same ordering protects the two entire ranges of gains. The numerical certificates concern this asymmetric test. The controlled sensing results of Nitinawarat, Atia and Veeravalli \cite{Controlled} explain the large-budget phenomenon on \pg{exponent}. We include proofs for our experiments, including the reduction from a composite problem to two endpoint laws.
+
+\paragraph{The role of an application.}
+Work on AI control \cite{Control} motivates the allocation of scarce trusted oversight. Here the forecaster is constrained by its accuracy under announced interventions. Our example does not model an adversary free to recognize an audit and ignore that constraint. Its purpose is to identify a concrete managerial quantity that can be inferred from predictions made for a different scoring rule.
+
+The central operational identity is on \pg{lottery}. It turns the loss of an inferior \emph{forecast} into the loss of an inferior \emph{assignment}. The family on \pg{sharp} makes it possible to prove limitations for every admissible audit of that quantity. Neither fact asserts that the forecaster represents a causal graph internally.
+
+\paragraph{A question for further work.}
+Theorem~\ref{thm:separate-cost} gives matching orders when the groups and their shares are fixed. With any finite number of groups, Theorem~\ref{thm:many-cost} leaves a factor of order $(1+\log(1/\tau))^2$ between the two bounds. Can that factor be removed? A sharper procedure might take advantage of the fact that the hardest pairs involve effects near the two extremes on almost all groups. The present procedure pays to handle every location with equal care.
+
+% @page reproducibility | End | Reproducing the calculations
+\clearpage
+\phantomsection\label{pg:reproducibility}
+\subsection{Reproducing the calculations}
+
+All data in the case study are synthetic. Run \texttt{python3 review.py} for the literal audit menu. Add \texttt{-{}-gain .07 -{}-two-groups} for the pooled example. Run \texttt{python3 groups.py} for detection limits by group count. The source package includes the paper, the full technical companion, an offline interactive version of the audit and the checks below. From the paper directory run \texttt{make check} with Python 3.11 or later. The numerical checks use only the standard library. The long training rerun is separate.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.27}
+\begin{tabular}{@{}p{.27\linewidth}p{.64\linewidth}@{}}
+\toprule
+File in \texttt{checks/} & What to look for\\
+\midrule
+\texttt{audit.py} & The sixteen profile laws, comparison identities, table on \pg{scale}, approval rule and the finite graph calculation on \pg{bisection}.\\
+\texttt{eight.py} & Both binomial tails for eight replies and every middle entry of the seven-step recursion on \pg{certificate}.\\
+\texttt{chords.py} & A second lower bound, using integer square roots on \pg{chords}.\\
+\raggedright\texttt{brackets.py} and \texttt{replay.py} & Integer bounds for the four exact budgets on \pg{brackets} and an independent check of the exported decision trees.\\
+\texttt{pooling.py} & The $37$-reply design and the $44{,}400$-reply obstruction on \pg{hundred-proof}.\\
+\texttt{two.py} & The two-query separation, including the derivative signs and the last column of the table on \pg{fixed}.\\
+\texttt{train.py} & The synthetic forecaster, the certificate on \pg{certification} and the binomial sums on \pg{fiterror}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Repeat the learning experiment.}
+Run \texttt{make train} in the paper directory. For each workflow and each seed, draw a fair root bit and an independent failure-to-copy bit with probability $1/4$ for every job. Apply the first switch before generating the child. The generator packs independent draws into bit positions of integers to avoid a loop over individual jobs. The two coins whose conjunction gives a copying error are drawn independently of the root.
+
+The file \texttt{examples/training.jsonl} records the agreement counts in all sixteen cells, fitted and true scores, the two risks, regret certificate, vote and exact final error probability. The summary is in \texttt{examples/training.txt}. The probability calculations on \pg{fiterror} use no pseudorandom draws. The training experiment tests a specified estimator on two workflows. It cannot verify the regret assumption for an unknown service.
+
+\paragraph{Read or modify the proofs.}
+The main source is \texttt{causal-audit.tex}. The earlier manuscript and its own checker are in \texttt{technical/}. The two papers use different local notation. The number $r$ in the full reconstruction theorem is an error in a probability table, whereas $R_X$ and $R_Y$ in this article are failure probabilities under two interventions. A machine-readable index records theorem statements, source locations and document identifiers.
+
+% @page references | End | References
+\clearpage
+\phantomsection\label{pg:references}
+\pdfbookmark[1]{References}{bib}
+\begingroup
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\bibitem{Giles} M. B. Giles,
+\href{https://doi.org/10.1017/S096249291500001X}{\emph{Multilevel Monte Carlo methods}},
+Acta Numer. \textbf{24} (2015), 259--328.
+
+\bibitem{Control} R. Greenblatt, B. Shlegeris, K. Sachan and F. Roger,
+\href{https://proceedings.mlr.press/v235/greenblatt24a.html}{\emph{AI control: Improving safety despite intentional subversion}},
+Proc. 41st International Conference on Machine Learning, Proc. Mach. Learn. Res. \textbf{235} (2024), 16295--16336.
+
+\bibitem{Haslam} B. Haslam,
+\href{https://github.com/Math-for-AI-Safety/MAIS/issues/51}{\emph{MAIS-O35}}, Math for AI Safety, discussion 51, 2026. See the original two-point question and the proposal on arbitrary compact loci of 26 December.
+
+\bibitem{Hoeffding} W. Hoeffding,
+\href{https://doi.org/10.1080/01621459.1963.10500830}{\emph{Probability inequalities for sums of bounded random variables}},
+J. Amer. Statist. Assoc. \textbf{58} (1963), 13--30.
+
+\bibitem{Levine} L. Levine,
+\href{https://arxiv.org/abs/2609.15289}{\emph{Math for AI Safety: An Invitation for Mathematicians}},
+arXiv:2609.15289, 2026, especially pp.~14--15.
+
+\bibitem{MAIS} Math for AI Safety,
+\href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/agendas/A2/MAIS-A2.tex}{\emph{Recovering world-models from behavior: finite-sample identifiability of causal models}},
+research agenda MAIS-A2, 2026, Sections 3--5. See especially \mais{2}, \mais{35} and \mais{27}.
+
+\bibitem{Controlled} S. Nitinawarat, G. K. Atia and V. V. Veeravalli,
+\href{https://doi.org/10.1109/TAC.2013.2261188}{\emph{Controlled sensing for multihypothesis testing}},
+IEEE Trans. Automat. Control \textbf{58} (2013), 2451--2464. \href{https://arxiv.org/abs/1205.0858}{arXiv:1205.0858}.
+
+\bibitem{Richens} J. Richens and T. Everitt,
+\href{https://arxiv.org/abs/2402.10877}{\emph{Robust agents learn causal world models}},
+International Conference on Learning Representations, 2024, Appendix C.
+
+\bibitem{Seinari} Seinari AI-assisted research group, Talya and Sara,
+\href{https://github.com/Math-for-AI-Safety/MAIS/issues/51}{\emph{MAIS-O35: the exact noisy error exponent for three causal probabilities, the constant at the regret floor, and the exact two-point risk}},
+comment of 21 December 2026 in Math for AI Safety discussion 51.
+
+\bibitem{Sneiderman} R. Sneiderman,
+\href{https://github.com/Math-for-AI-Safety/MAIS/issues/4}{\emph{Exact fibers, regret geometry, and a single graph-threshold program}},
+Math for AI Safety, contribution 4 on MAIS-O34, 2026.
+
+\bibitem{Xu} M. Xu,
+\href{https://github.com/Math-for-AI-Safety/MAIS/issues/69}{\emph{A randomized minimax floor and a sharp scalar attainability transition}},
+Math for AI Safety, contribution 69 on MAIS-O2, 2026.
+See also the \href{https://doi.org/10.5281/zenodo.25295568}{version 2 archive}.
+
+\bibitem{Companion} \emph{Recovering causal graphs from sampled decisions},
+research draft, 19 December 2026 (provenance updated in release 1.0.1). Included as \texttt{technical/sampled-causal-recovery.pdf} with the source distribution.
+\end{thebibliography}
+\endgroup
+
+\end{document}

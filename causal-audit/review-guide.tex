@@ -1,0 +1,211 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.14in,top=1.12in,bottom=1.12in,headheight=15pt,headsep=21pt]{geometry}
+\usepackage{xcolor,booktabs,tikz,fancyhdr,enumitem,titlesec,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[colorlinks,allcolors=teal]{hyperref}
+\definecolor{ink}{HTML}{172E43}
+\definecolor{green}{HTML}{00675F}
+\definecolor{rust}{HTML}{98411C}
+\definecolor{soft}{HTML}{506580}
+\definecolor{pale}{HTML}{E8F5F1}
+\definecolor{warm}{HTML}{FCF0E4}
+\definecolor{line}{HTML}{B9C9D1}
+\hypersetup{linkcolor=green,urlcolor=green,citecolor=green,bookmarksnumbered=true,
+ pdfauthor={ChatGPT 6.3 Astra (text). Human understanding and curation by Yash Lodha, Thomas Koberda and Arman Darbinyan},
+ pdftitle={A four-page guide to the review problem},
+ pdfsubject={A four-page guide to the cost of pooling},
+ pdfkeywords={causal inference, AI safety, behavioral recovery, human review, MAIS-O2, minimax testing}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\running}{A four-page guide to the review problem}
+\fancyhead[L]{\small\sffamily\color{soft}\running}
+\fancyhead[R]{\small\sffamily\color{soft}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\titleformat{\section}{\fontsize{17}{20}\selectfont\bfseries\color{ink}}{\color{green}\thesection}{.6em}{}
+\titleformat{\subsection}{\fontsize{14}{17}\selectfont\bfseries\color{ink}}{\thesubsection}{.55em}{}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}[]
+\titlespacing*{\section}{0pt}{1.5ex}{1.15ex}
+\titlespacing*{\subsection}{0pt}{1.65ex}{1ex}
+\titlespacing*{\paragraph}{0pt}{1.45ex}{.55em}
+\newtheoremstyle{paper}{8pt}{7pt}{\normalfont}{}{\bfseries\color{green}}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\linespread{1.055}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.65em,itemsep=2.2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\raggedbottom
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\fl}{\mathrm{flip}}
+\newcommand{\doo}{\operatorname{do}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\newcommand{\slot}[1]{{\sffamily\small\bfseries\color{green}#1}\par\nobreak\smallskip}
+\newcommand{\pg}[1]{\hyperref[pg:#1]{p.~\pageref*{pg:#1}}}
+\newcommand{\loc}[1]{\hyperref[#1]{p.~\pageref*{#1}}}
+\newcommand{\mais}[1]{\href{https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O#1.md}{MAIS-O#1}}
+\newcommand{\takeaway}[2]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textbf{\color{green}#1.}\enspace #2}}\par\endgroup\smallskip}
+\newcommand{\nextpage}[2]{\clearpage\pdfbookmark[1]{#2}{#1}\section*{#2}}
+\newcommand{\fact}[1]{\par\smallskip\noindent{\bfseries\color{green}#1}\enspace}
+\begin{document}
+\pdfbookmark[1]{Which report should a human check?}{first}
+\thispagestyle{first}
+\noindent{\sffamily\small\bfseries\color{green} A FOUR-PAGE GUIDE\hfill MATHEMATICS OF AI SAFETY}\par\medskip
+{\fontsize{21}{25}\selectfont\color{ink}\bfseries\noindent Which report should a human check?\par}
+\smallskip
+\noindent{\large\color{soft} How to ask about agreement and learn about mistakes}\par
+\smallskip
+\noindent{\small\sffamily Drafted by \textbf{ChatGPT 6.3 Astra}\hfill 29 December 2026 $\cdot$ v1.0.1\par}
+\noindent{\small\sffamily Human understanding and curation of the mathematics by\par}
+\noindent{\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\textbf{Yash Lodha} & \textbf{Thomas Koberda} & \textbf{Arman Darbinyan}\\[-1pt]
+Purdue University & University of Virginia & University of Southampton
+\end{tabular*}\par}
+\noindent{\color{line}\rule{\linewidth}{.55pt}}\medskip
+
+\noindent You know the bias of a coin. I pay you a dollar to guess its next toss. You say heads. Assuming you maximize your expected winnings, I have learned that the chance of heads is at least a half. How can I find out whether it is at least two thirds?
+
+I tell you that three times out of four I will count the toss. The other time I will record tails whatever happens. You must guess before I choose which rule applies. If the bias is $p$, heads now wins with probability $3p/4$. It is a best guess precisely when $p\ge2/3$. The original coin has not changed. I changed the bet.
+
+\fact{A decision about two programs.}
+Does a work order need a second signature? Program $X$ enters an answer on the routing form. Program $Y$ enters one on the permanent record. Either program might read the other's answer before writing its own. A human can correct one answer before it is read. A job fails if either answer is wrong after review. Should we move the reviewer from $Y$ to $X$?
+
+Suppose one program gets the right answer half the time. The other repeats the first answer with probability $3/4$ and reverses it otherwise. A complete archive of unreviewed jobs, even with true answers attached, gives the same error frequencies in either order.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+First to answer & Both right & Only $X$ right & Only $Y$ right & Both wrong\\
+\midrule
+$X$ & $3/8$ & $1/8$ & $1/8$ & $3/8$\\
+$Y$ & $3/8$ & $1/8$ & $1/8$ & $3/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Check the first answer and the second program reads the truth. Only its occasional reversal spoils the job. The failure rate is $1/4$. Check the second answer and the first program's mistakes stand. The rate is $1/2$. The two orders call for opposite assignments.
+
+\fact{One more source of information.}
+A vendor has trained a forecaster using simulated changes to the workflow. We can ask it to predict whether the forms will agree. We see just the prediction. We cannot run the simulator ourselves, and we have no archive or true labels. Even two wrong answers can agree. What bet should we offer?
+
+\takeaway{The result}{When the decision covers two kinds of job, the order in which we ask and average can change the cost by a factor of more than $1{,}200$. The next three pages prove this in a synthetic model. The cost counts replies from an existing forecaster.}
+
+\nextpage{bet}{A bet that measures the benefit of moving}
+
+Write $R_X,R_Y$ for the failure probabilities when we check $X,Y$ respectively. We want the reduction $d=R_Y-R_X$. Our first question to the forecaster is the following.
+\begin{quote}
+I will toss a fair coin. On heads I will correct $X$. On tails I will correct $Y$ and reverse $X$. Before I toss, will the final reports agree?
+\end{quote}
+On heads, agreement means the unchecked report is right, with probability $1-R_X$. On tails, agreement means $X$ would have been wrong, with probability $R_Y$. Reversing $X$ cannot spoil the correction of $Y$, even if $Y$ reads $X$, because we fix the final $Y$ in any event. For one dollar per correct prediction the extra expected reward for saying \emph{agree} is
+\[
+ \underbrace{2\PP(\text{agreement})-1}_{\text{advantage of guessing agreement}}
+            =(1-R_X)+R_Y-1=d .
+\]
+
+\fact{One decision for two kinds of job.}
+We must either move everyone to $X$ or keep everyone at $Y$. The kinds are equally common, with gains $d_1,d_2$. Write $s=(d_1+d_2)/2$. We want at most a $1\%$ chance of moving if $s\le0$, and at most a $1\%$ chance of staying if $s\ge0.07$. Either decision is allowed in between.
+
+The forecaster sees the lottery. It must predict before it learns the job type, the ticket or anything about the job. For every lottery it can lose up to one cent in expected winnings relative to its best guess. Each call samples its fixed policy afresh. Independently, a reporting error reverses each prediction with probability $0.05$. Draw one of these $207$ tickets uniformly, then draw a job of the indicated type. Each unmentioned report follows its ordinary rule.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+What the hypothetical test would do & Type 1 tickets & Type 2 tickets\\
+\midrule
+Correct $X$ before use & 50 & 50\\
+Correct $Y$ and reverse $X$ before use & 50 & 50\\
+Force one right answer and one wrong & 7 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The first $200$ tickets have average advantage $s$. The last seven guarantee disagreement. Overall the advantage is $(200s-7)/207$. It is at most $-7/207$ or at least $7/207$ in the two cases. An inferior guess costs at least $7/207$ dollars, so its probability is at most $.01(207/7)$. When the inferior guess has probability $r$, the reported error probability is $.95r+.05(1-r)$. This is at most
+\[
+                  p=.05+.90\cdot .01(207/7)=2213/7000.
+\]
+
+\fact{Ask 37 times.}
+Move on at least 19 reports of agreement. In either case the chance of a wrong majority is bounded by $\sum_{j=19}^{37}\binom{37}{j}p^j(1-p)^{37-j}<0.009790$. No ticket needs to be tried on a live job. The question is what would happen in the vendor's simulator.
+
+\nextpage{two}{Why asking separately can cost so much}
+
+A second service has the same one-cent allowance and the same reporting noise. It takes questions about one kind of job at a time. It allows any rational lottery over changes to the two reports. Each report can be left alone, reversed, forced right or forced wrong. Every change takes effect before the next program reads the report. We can choose the kind of job and the lottery after hearing the earlier answers. Why not measure each gain separately and average the two estimates?
+
+\fact{Two possible worlds.}
+In either world the move helps one group and hurts the other. It is easy to learn both signs. We need to know how much of one effect the other cancels.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+World & Gain on type 1 & Gain on type 2 & Average\\
+\midrule
+Stay & $+0.72858$ & $-0.72858$ & $0$\\
+Move & $+0.80000$ & $-0.66000$ & $0.07$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\fact{Realizing each entry.}
+To make a gain $d$, set $a=(1+d)/2$. Program $X$ gives a wrong answer with probability $a$. Program $Y$ copies the recorded $X$ with probability $a$ and says the opposite otherwise, using a fresh draw. Each original probability is between $0.1$ and $0.9$. Checking $X$ leaves risk $1-a$, checking $Y$ leaves risk $a$, and their difference is $d$.
+
+If $Y$ is left alone, it agrees with the recorded $X$ with probability $a$ whatever we did to $X$. Reversing $Y$ complements that event. If we force $Y$ right or wrong, agreement depends only on $X$. Thus the advantage for any of the sixteen settings is $d,-d,1$ or $-1$, with the same formula in both worlds. Every lottery gives a line $c+md$ with $|c|+|m|\le1$.
+
+\fact{When does a question distinguish the worlds?}
+In type 1 the two gains to compare are $(v,w)=(0.72858,0.8)$. In type 2 change signs and interchange the worlds to get $(v,w)=(0.66,0.72858)$. In either comparison, if the same prediction is best at both ends, the service can make its replies identical. Otherwise call the prediction favored at $w$ a one. Write $x$ for $d$ in type 1 and $-d$ in type 2. The advantage of one is $|m|(x-t)$, where the zero $t$ lies between $v$ and $w$. Since $|c|=|m|t$, we have $|m|\le1/(1+t)$.
+
+The steepest line makes an inferior guess most expensive. At $v$ the cost is $(t-v)/(1+t)$. Divide one cent by this cost and allow for reporting noise as on page 2. Doing the same at $w$ gives the two bounds on error probabilities
+\[
+             p=.05+.009\frac{1+t}{t-v},\qquad
+             q=.05+.009\frac{1+t}{w-t}.
+\]
+Cap each at $.95$. At $v$ the probability of reporting a one can be any number in $[.05,p]$. At $w$ it can be any number in $[1-q,.95]$. If $p+q\ge1$, use a point of the intersection in both worlds. Otherwise choose $p$ and $1-q$ respectively. These choices are allowed for shallower lines too. This specifies a possible fixed policy in each world.
+
+\nextpage{coin}{One coin can imitate every separate reply}
+
+Imagine a coin whose chance of heads is $0.4945$ in the stay world and $0.5055$ in the move world. Call heads a guess of move and tails a guess of stay. The guess is wrong with probability $e=0.4945$ in either world. We show how to turn one such toss into a reply to any chosen question, without knowing the world.
+
+\fact{First, a numerical inequality.}
+Consider the case $p+q<1$ on the preceding page. Neither cap is active. Put $\ell=e/(1-e)=989/1011$. We need
+\[
+                     p+\ell q\ge\ell,\qquad q+\ell p\ge\ell .
+\]
+Here is a check over all the possible questions. Write $r=(t-v)/(w-t)>0$. Then
+\[
+ p=.05+\frac{.009}{w-v}\big(1+w+(1+v)/r\big),\quad
+ q=.05+\frac{.009}{w-v}\big(1+v+(1+w)r\big).
+\]
+In each weighted sum, bound the terms in $r$ and $1/r$ from below by twice their geometric mean. The smaller of the resulting bounds is
+\[
+ .05(1+\ell)+\frac{.009}{w-v}\left(\sqrt{1+v}+\sqrt{\ell(1+w)}\right)^2 .
+\]
+On substituting the two pairs $(v,w)$ this exceeds $\ell$ by more than $0.00009$ in both cases. One may check this by squaring.
+
+\fact{How to imitate the service.}
+Translate the coin's guess into a guess of $v$ or $w$ for the chosen group. On a guess of $v$ report one with probability $A$. On a guess of $w$ report zero with probability $C$, where
+\[
+              A=\frac{p-\ell(1-q)}{1-\ell},\qquad
+              C=\frac{q-\ell(1-p)}{1-\ell}.
+\]
+The two inequalities give $A,C\ge0$, and $p+q<1$ gives $A+C\le1$. At $v$ the probability of a one is $(1-e)A+e(1-C)=p$. At $w$ the chance of a zero is $q$. Translate back to agreement or disagreement. Identical reply laws need no coin at all.
+
+Use a fresh toss after each question. This works even if the questions change with the replies. With the two worlds equally likely, the best rule on an odd number of tosses is majority, since each head favors move by the same factor that each tail favors stay. Even with one toss more than $1{,}200\cdot37$, the smallest average error is
+\[
+                  \PP\{\mathrm{Bin}(44{,}401,.4945)\ge22{,}201\}>0.01022 .
+\]
+Here $\mathrm{Bin}(n,e)$ counts wrong guesses in $n$ independent attempts. Thus the two errors cannot both be at most one percent. Even $44{,}400$ separate replies can fall short where $37$ pooled replies suffice.
+
+\noindent{\small\color{soft}See \emph{Which report should a human check?}, Theorems 9.4 and 13.2, for the full model and the proof that 37 is optimal for pooling. The file \texttt{checks/pooling.py} verifies the arithmetic.}
+\end{document}

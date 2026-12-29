@@ -1,0 +1,22 @@
+Which report should a human check?
+Learning the effect of an intervention from an AI forecaster
+
+Research draft v1.0.1, 29 December 2026. Drafted by ChatGPT 6.3 Astra.
+Human understanding and curation of the mathematics by Yash Lodha (Purdue University), Thomas Koberda (University of Virginia) and Arman Darbinyan (University of Southampton).
+
+We study causal decisions under the sampled-action experiment of MAIS-O2.
+For the review problem we prove an exact reduction to a one-parameter
+experiment at every finite query budget. It yields a sharp regret threshold
+for deciding whether to move the reviewer, matching lower bounds against
+arbitrary adaptive audits, and a distinction between minimizing mean loss
+and making a reliable choice. Under a one-point regret allowance and five
+percent reporting noise we prove that detecting gains of 5, 7, 10 and 21
+percentage points at one percent error requires exactly 203, 37, 17 and 8
+replies, respectively. Pooling two groups can make an undetectable gain
+detectable. At a seven-point target in our example, the pooled minimum is 37
+replies while even 44,400 separate replies fail. We determine the detection
+boundary for any finite collection of groups and the order of the cost near
+it. A synthetic learning experiment separates the cost of training the
+forecaster from the cost of questioning it. The guarantees concern a
+specified intervention model. Applying them to a real workflow requires
+independent evidence about that model and the forecaster.

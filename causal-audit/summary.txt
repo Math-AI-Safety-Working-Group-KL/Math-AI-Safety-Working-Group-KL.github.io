@@ -1,0 +1,108 @@
+Which report should a human check?
+A guide to the article and its assumptions
+
+Drafted by ChatGPT 6.3 Astra.
+Human understanding and curation of the mathematics by Yash Lodha (Purdue University), Thomas Koberda (University of Virginia) and Arman Darbinyan (University of Southampton).
+
+The one-coin experiment
+
+Suppose you know a coin's bias p, but I can only hear your guess. I pay
+you one dollar if your guess is right. If you always make a best guess,
+learning whether you say heads or tails lets me compare p with one half.
+Here is how I can compare it with two thirds. Before you guess I tell you
+that the coin will count three times out of four. Otherwise the machine
+will record tails. You know this rule and cannot see which branch will be
+chosen. Heads now pays 3p/4 on average. It is a best guess when p is at
+least two thirds.
+
+The original coin stays put. The switch changes what the next stage
+records. With several variables, a downstream program reads the switched
+value. Correcting a mistake after it has already spread is a different
+experiment from correcting it before anyone relies on it.
+
+The staffing decision
+
+Two programs give a yes-or-no answer about the same work order. X routes
+the order. Y writes the permanent record. A human can correct one of them
+before another program reads it. A failure means that at least one answer
+is wrong after review. The reviewer currently checks Y.
+
+Consider a fair root bit and a second program that copies it with
+probability 3/4. Whether X or Y comes first, the ordinary error patterns
+00, 01, 10 and 11 have probabilities 3/8, 1/8, 1/8 and 3/8. Even an
+infinite archive with truth labels does not tell us which arrow to draw.
+Checking the first program leaves a 1/4 failure rate. Checking the second
+leaves a 1/2 rate. The correct assignment reverses with the arrow.
+
+What the auditor asks for
+
+A forecaster predicts whether the two programs will agree. It has access
+to experience with interventions. The auditor gets one forecast per call
+and cannot read its scores, jobs or outcomes. Describe one hypothetical
+test with two equally likely branches. Either correct X and observe
+whether Y is right, or correct Y and reverse X. In the second branch
+agreement means that X would have been wrong. Let R_X and R_Y be the
+failure probabilities under the two review assignments. Agreement under
+the lottery then has probability (1 - R_X + R_Y)/2. The extra expected
+score for predicting agreement is exactly the improvement d = R_Y - R_X.
+
+A precise instruction
+
+If a change would do no good, a false move should have probability at
+most 1%. If the change would prevent at least 21 failures per 100 jobs in
+expectation, we should move with probability at least 99%. The guarantee
+does not constrain the choice for improvements between zero and 21
+percentage points. A move does not prove that the gain is at least 21
+points.
+
+Allow one point of expected regret per menu and independently reverse a
+reply with probability 5%. Give the branches above 15 tickets each and add
+two tickets on which the reports must disagree. Ask about this same menu
+eight times. Move if at least five reported guesses say agreement. The two
+error probabilities are at most 0.009096 and 0.008872. No seven-reply
+procedure works uniformly, including procedures that change the question
+after each answer. The bounds require a fixed forecaster, fresh response
+draws, the specified intervention model and no additional side data.
+
+What can go wrong
+
+A five-point gain is detectable under these assumptions with 203 replies.
+A four-point gain can be invisible forever. The difference arises because
+two machines can have identical legal response functions. The forecaster
+need only be approximately optimal. With two equally weighted job types,
+the five-point gain can also become invisible if the forecaster must
+answer separately about each group.
+
+This effect can be dramatic even when both services can answer. At a
+seven-point target and table margin 0.1, we can pool two equally large
+groups by using 50 tickets on each of the two branches in each group and
+7 tickets on certain disagreement. A majority of 37 forecasts then
+suffices. Even an adaptive pooled audit needs all 37 in the worst case.
+With separate forecasts, even 44,400 replies can fall short. The proof
+comes back to a single coin. In two populations its chance of heads is
+0.4945 and 0.5055 respectively. Any separate reply can be simulated from
+one toss, without knowing which population supplied the coin. Even
+44,401 tosses are insufficient for both decisions to be 99% reliable.
+
+With 200 equally frequent templates and the same table margin, a
+seven-point gain can be hidden from all separate queries. This assumes
+different templates may have genuinely different causal mechanisms. The
+pooled menu still works. When the gain exceeds the separate threshold,
+a procedure sampling types by their shares bounds the number of calls
+independently of the number of templates, up to the dependence on distance
+to that threshold.
+
+The reply budget excludes training. With 512 simulated observations per
+switch setting, all 2,000 synthetic fits in the study chose the better
+assignment. None satisfied the global one-point guarantee. A deterministic
+bad forecast can be transmitted almost perfectly by repeating it. A real
+audit would require evidence of performance under the proposed tests and
+evidence that the modeled intervention is the one actually implemented.
+
+Further reading
+
+The main article starts with the coin. Part II starts afresh with the
+work order. Part III gives the longer proofs. The earlier manuscript in
+technical/ treats full recovery of graphs and conditional probability
+tables, including settings with visible inputs. The two drafts have
+different objectives and hypotheses.

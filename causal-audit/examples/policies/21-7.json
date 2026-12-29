@@ -1,0 +1,182 @@
+{
+  "h": "21/100",
+  "max_replies": 7,
+  "roots": [
+    {
+      "probability": "45636384067/69018044410",
+      "node": 1065
+    },
+    {
+      "probability": "23381660343/69018044410",
+      "node": 1066
+    }
+  ],
+  "nodes": {
+    "1065": {
+      "threshold": "0.104683",
+      "after_one": 802,
+      "after_zero": 846
+    },
+    "802": {
+      "threshold": "0.104259",
+      "after_one": 545,
+      "after_zero": 589
+    },
+    "545": {
+      "threshold": "0.103783",
+      "after_one": 312,
+      "after_zero": 356
+    },
+    "312": {
+      "threshold": "0.103250",
+      "after_one": 0,
+      "after_zero": 170
+    },
+    "0": {
+      "decision": "X"
+    },
+    "170": {
+      "threshold": "0.103540",
+      "after_one": 0,
+      "after_zero": 75
+    },
+    "75": {
+      "threshold": "0.103881",
+      "after_one": 0,
+      "after_zero": 27
+    },
+    "27": {
+      "threshold": "0.104283",
+      "after_one": 0,
+      "after_zero": 1
+    },
+    "1": {
+      "decision": "Y"
+    },
+    "356": {
+      "threshold": "0.104094",
+      "after_one": 170,
+      "after_zero": 214
+    },
+    "214": {
+      "threshold": "0.104456",
+      "after_one": 75,
+      "after_zero": 119
+    },
+    "119": {
+      "threshold": "0.104879",
+      "after_one": 27,
+      "after_zero": 1
+    },
+    "589": {
+      "threshold": "0.104586",
+      "after_one": 356,
+      "after_zero": 400
+    },
+    "400": {
+      "threshold": "0.104965",
+      "after_one": 214,
+      "after_zero": 258
+    },
+    "258": {
+      "threshold": "0.105405",
+      "after_one": 119,
+      "after_zero": 1
+    },
+    "846": {
+      "threshold": "0.105024",
+      "after_one": 589,
+      "after_zero": 633
+    },
+    "633": {
+      "threshold": "0.105416",
+      "after_one": 400,
+      "after_zero": 444
+    },
+    "444": {
+      "threshold": "0.105870",
+      "after_one": 258,
+      "after_zero": 1
+    },
+    "1066": {
+      "threshold": "0.105571",
+      "after_one": 803,
+      "after_zero": 847
+    },
+    "803": {
+      "threshold": "0.105265",
+      "after_one": 546,
+      "after_zero": 590
+    },
+    "546": {
+      "threshold": "0.104926",
+      "after_one": 313,
+      "after_zero": 357
+    },
+    "313": {
+      "threshold": "0.104550",
+      "after_one": 0,
+      "after_zero": 171
+    },
+    "171": {
+      "threshold": "0.105073",
+      "after_one": 0,
+      "after_zero": 76
+    },
+    "76": {
+      "threshold": "0.105691",
+      "after_one": 0,
+      "after_zero": 28
+    },
+    "28": {
+      "threshold": "0.106426",
+      "after_one": 0,
+      "after_zero": 1
+    },
+    "357": {
+      "threshold": "0.105443",
+      "after_one": 171,
+      "after_zero": 215
+    },
+    "215": {
+      "threshold": "0.106053",
+      "after_one": 76,
+      "after_zero": 120
+    },
+    "120": {
+      "threshold": "0.106772",
+      "after_one": 28,
+      "after_zero": 1
+    },
+    "590": {
+      "threshold": "0.105776",
+      "after_one": 357,
+      "after_zero": 401
+    },
+    "401": {
+      "threshold": "0.106375",
+      "after_one": 215,
+      "after_zero": 259
+    },
+    "259": {
+      "threshold": "0.107079",
+      "after_one": 120,
+      "after_zero": 1
+    },
+    "847": {
+      "threshold": "0.106075",
+      "after_one": 590,
+      "after_zero": 634
+    },
+    "634": {
+      "threshold": "0.106663",
+      "after_one": 401,
+      "after_zero": 445
+    },
+    "445": {
+      "threshold": "0.107351",
+      "after_one": 259,
+      "after_zero": 1
+    }
+  }
+}
