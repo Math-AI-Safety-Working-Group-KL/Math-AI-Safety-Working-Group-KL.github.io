@@ -1,0 +1,103 @@
+QUANTITATIVE LÖB BOUNDS AND HUMAN CONTROL
+Version 1.0.1 | 28 December 2026
+Drafted by ChatGPT 6.3 Astra
+Human understanding and curation by:
+Yash Lodha (Purdue University)
+Thomas Koberda (University of Virginia)
+Arman Darbinyan (University of Southampton)
+
+In brief
+
+A short proof can describe a very long formula. How much work does it
+take to prove, within arithmetic, that a proof of the formula exists?
+The answer affects an idealized safety rule for AI services. Every team
+taking over a service must supply a certificate that the next required
+takeover can also be certified. We ask how large these certificates
+must be when there is no last takeover.
+
+I. How long is a proof by Löb’s theorem?
+
+Write Box(P) for the arithmetic sentence saying that a proof of P exists.
+Suppose we have a proof of R = (Box(P) implies P). Keep it. A fixed
+theorem about sentence codes gives Box(R) implies Box(P) once we
+specialize it and check the codes. If we can prove Box(R), we get
+Box(P), and R itself finishes the argument.
+
+Why should proving Box(R) cost anything? The file on the desk ends
+in R. The new proof must end in a statement about a number passing
+a proof check. It may establish the existence of a different file
+with the same conclusion. Paper I, section 4 works through a formula
+with more than a billion negations. The key is to prove once that a
+pair of strings preserves the truth value of any formula put between
+them. Doubling the pair preserves this property.
+
+The calculus E is a presentation of Peano arithmetic. It charges for
+definitions and every use of an abbreviation. A propositional tautology
+may be an axiom. Length is measured in written characters. No efficient
+general tautology test is assumed.
+
+Theorem I.1.1. For fixed a >= 1, if the premise proof has k characters
+and each expanded formula has at most (k+2)^a characters, P has a proof
+of length O_a(k+1). I.14.1 and I.14.2 give sharper criteria and yield
+a polynomial bound without this restriction. The optimal overhead in
+MAIS-O1 and the unrestricted strong MAIS-O10 bound O(k+(|P|+1)^c)
+remain unresolved here. Here |P| is the length of P in full.
+
+Theorem I.6.1. Now Box_m counts proofs of at most m characters.
+For a fixed sentence template with numerical parameters, let k be the
+length of one proof of Box_m(P) implies P, d be one plus the total bit
+length of m and the parameters, and L be the maximum expanded line
+length (a smaller measure is allowed). Set
+
+    U = k + d + ceil(log2(k+d+L+2))^4.
+
+If m >= C U, a proof of P of length at most C U can be constructed.
+The constant depends on the template and calculus. Existence of a proof
+of the implication alone is insufficient. For instance, consistent
+arithmetic can check each particular finite list of potential proofs
+of a contradiction and prove that no file on it works.
+
+II. Can a human replace an AI service?
+
+An operator freezes a queue over a suspicious invoice. The stop button
+is already protected. The problem is to put a new team in charge without
+losing suspended work or the right to intervene again.
+
+With two teams, form W saying both teams meet the rule. A hypothetical
+short proof of W could be extended by two lines to certify either team.
+Arithmetic verifies this editing operation. Combined with independent
+evidence for the service itself, this proves Box_r(W) implies W.
+Theorem I.6.1 supplies the actual proof when the budget is large enough.
+For many possible configurations, one universal statement replaces W.
+Every handover starts again from that protected proof.
+
+A separate issue is how the site can justify admitting new programs on
+the strength of their proofs. Theorem I.7.1 gives a linear-size proof
+of bounded reflection for fixed families with the stated arithmetic
+description of counterexamples. II.5.1 gives a matching order of cost
+for the job checker in the model.
+
+Theorem II.6.2. Assume consistency of E. For N >= 1 slots and sufficiently
+large maximum tool-proof length n, the capacity needed to certify every
+standard replacement has order N+n. Even one licensed configuration
+requires that order under the same rule. Corollary II.7.3 illustrates
+how to withdraw access to new requests while keeping a fixed ordinary
+job eligible. The spending allowance can stay unchanged.
+
+These conclusions depend on the certificate language and controller.
+An independent human channel, protected storage and reliable transfer
+are assumed. The estimates give neither checking deadlines nor a
+general guarantee of alignment. See II, section 9 for the limits.
+
+Files and search terms
+
+The authoritative statements and proofs are in quantitative-lob.tex
+and quantitative-lob.pdf. Theorem locations are in theorems.json.
+Search terms include quantitative Loeb theorem, bounded provability,
+proof complexity, compressed proofs, bounded reflection, human control,
+AI safety, proof-carrying programs, MAIS-O1 and MAIS-O10.
+
+Correspondence
+Yash Lodha       ylodha@purdue.edu
+Thomas Koberda   tmk5a@virginia.edu
+Arman Darbinyan  A.Darbinyan@soton.ac.uk

@@ -1,0 +1,531 @@
+{
+  "title": "Quantitative Löb bounds and human control",
+  "version": "1.0.1",
+  "date": "2026-12-28",
+  "drafted_by": "ChatGPT 6.3 Astra",
+  "human_understanding_and_curation": [
+    "Yash Lodha",
+    "Thomas Koberda",
+    "Arman Darbinyan"
+  ],
+  "curator_affiliations": {
+    "Yash Lodha": "Purdue University",
+    "Thomas Koberda": "University of Virginia",
+    "Arman Darbinyan": "University of Southampton"
+  },
+  "source": "quantitative-lob.tex",
+  "pdf": "quantitative-lob.pdf",
+  "note": "One-based line and PDF page numbers. Read statements with the definitions in the paper. No formal verification is claimed.",
+  "results": [
+    {
+      "paper": "I",
+      "kind": "theorem",
+      "number": "1.1",
+      "label": "thm:first",
+      "page": "I-3",
+      "pdf_page": 5,
+      "source_line": 373,
+      "statement_tex": "\\begin{theorem}[Linear cost for moderate expansions]\\label{thm:first}\nFix a constant $a\\ge1$. Let $w$ be an $\\E$-proof of\n$\\Box P\\to P$ with $k$ written characters. Suppose that each\nformula in $w$ has at most $(k+2)^a$ characters when written\nin full. Then $P$ has an $\\E$-proof with at most $C_a(k+1)$\nwritten characters, for a constant independent of $P,w$.\n\\end{theorem}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "2.1",
+      "label": "lem:uniform",
+      "page": "I-7",
+      "pdf_page": 9,
+      "source_line": 611,
+      "statement_tex": "\\begin{lemma}[Uniform internal L\\\"ob]\\label{lem:uniform}\nWrite $\\operatorname{Sent}(x)$ for the test that $x$ codes\na sentence. Arithmetic proves the single sentence\n\\begin{equation}\\label{eq:uniform}\n U=\\forall x\\,\\bigl(\\operatorname{Sent}(x)\\land\n                 C(I(\\beta(x),x))\\to C(x)\\bigr).\n\\end{equation}\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "3.1",
+      "label": "lem:input",
+      "page": "I-13",
+      "pdf_page": 15,
+      "source_line": 1081,
+      "statement_tex": "\\begin{lemma}[Counting the input]\\label{lem:input}\nThe formula lines in a file of $k$ characters have $O(g)$\ndistinct expansions. All these words together have a single\nstraight-line program of size $O(g)$ over characters.\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "proposition",
+      "number": "4.1",
+      "label": "prop:toy",
+      "page": "I-16",
+      "pdf_page": 18,
+      "source_line": 1241,
+      "statement_tex": "\\begin{proposition}\\label{prop:toy}\nThere are files proving $\\Box T_i$ with $O(i+1)$ named\nsteps, hence with $O((i+1)\\log(i+2))$ characters. The\nexpanded length of $T_i$ is $\\Theta(2^i)$.\n\\end{proposition}"
+    },
+    {
+      "paper": "I",
+      "kind": "theorem",
+      "number": "6.1",
+      "label": "thm:finitebridge",
+      "page": "I-23",
+      "pdf_page": 25,
+      "source_line": 1792,
+      "statement_tex": "\\begin{theorem}[One bounded premise]\\label{thm:finitebridge}\nSuppose a file of $k$ characters proves\n\\[\n                \\Box_m P_{\\vec x}\\ \\longrightarrow\\ P_{\\vec x}.\n\\]\nLet $L$ be the maximum expanded token length of the endpoint\nand the axioms used which are neither propositional tautologies\nnor headed by a universal quantifier. One may first\nkeep just the first occurrence of each distinct line, with\none justification, through the first copy of the conclusion.\nPut\n\\[\n\\begin{split}\n d&=1+\\operatorname{bit}(m)+\\sum_j\\operatorname{bit}(x_j),\\\\\n U&=k+d+\\left\\lceil\\log_2(k+d+L+2)\\right\\rceil^4 .\n\\end{split}\n\\]\nThere is a constant $C$ depending only on the calculus and the\ntemplate such that\n\\[\n                    m\\ge CU\\quad\\Longrightarrow\\quad\n                    \\ell_{\\E}(P_{\\vec x})\\le CU .\n\\]\nThe construction is effective. No bound on the time it takes\nto find the auxiliary data is asserted.\n\\end{theorem}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "6.3",
+      "label": "lem:prepare",
+      "page": "I-25",
+      "pdf_page": 27,
+      "source_line": 1922,
+      "statement_tex": "\\begin{lemma}[Preparing a witness]\\label{lem:prepare}\nSuppose a file of $s$ characters proves an instance $Y$ of a\nfixed sentence template with numerical parameters. Let $L_0$ be\nthe retained length defined above for this file. With\n$g(s)=1+\\lceil s/\\log_2(s+2)\\rceil$, the conclusion has a\n$\\Delta(h,\\#Y)$ witness whenever\n\\[\n          h\\ge c_0 g(s),\\qquad\n          \\lfloor h^{2/7}\\rfloor\\ge c_0\\log_2(s+L_0+2)\n\\]\nfor a sufficiently large constant $c_0$.\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "6.4",
+      "label": "lem:twobox",
+      "page": "I-25",
+      "pdf_page": 27,
+      "source_line": 1948,
+      "statement_tex": "\\begin{lemma}[Recognizing a short derivation]\\label{lem:twobox}\nThere is an integer $c_1$ such that PA proves the universal\nclosures, for $h\\ge 1$, of\n\\begin{align}\n \\Delta(h,y)&\\longrightarrow B(c_1W(h),y),                 \\label{eq:spell}\\\\\n \\Delta(h,y)&\\longrightarrow B(c_1W(h),D(h,y)).            \\label{eq:notice}\n\\end{align}\nMore precisely, write $\\Delta(h,y)=\\exists w\\,Q(h,y,w)$\nwhere $Q$ tests a proposed witness. There are two explicit\nprocedures $T_0,T_1$ with arbitrary fixed defaults on bad\ninputs. With $y_0=y$ and $y_1=D(h,y)$, PA proves for\n$i=0,1$ and $h\\ge1$ that\n\\[\n Q(h,y,w)\\to\n \\bigl(\\operatorname{Prf}_{\\E}(T_i(h,y,w),y_i)\\ \\land\\\n       \\operatorname{len}(T_i(h,y,w))\\le c_1 W(h)\\bigr).\n\\]\nIn particular the procedure $T_1$ prints a proof that a\nwitness exists, including both row bounds and the height test.\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "corollary",
+      "number": "6.5",
+      "label": "cor:plain",
+      "page": "I-27",
+      "pdf_page": 29,
+      "source_line": 2112,
+      "statement_tex": "\\begin{corollary}[Plain version]\\label{cor:plain}\nFor a fixed template, suppose the premise\n$\\Box_m P_{\\vec x}\\to P_{\\vec x}$ has a plain proof of length $k$.\nIf $m$ exceeds a fixed polynomial in $k+d$, a plain proof of\n$P_{\\vec x}$ can be constructed with length at most $m$.\nThis holds whether the box uses $\\E$ or plain proofs.\n\\end{corollary}"
+    },
+    {
+      "paper": "I",
+      "kind": "theorem",
+      "number": "7.1",
+      "label": "thm:reflection",
+      "page": "I-29",
+      "pdf_page": 31,
+      "source_line": 2219,
+      "statement_tex": "\\begin{theorem}[Reflection for a fixed family]\\label{thm:reflection}\nLet the free variables of $A$ be among $\\vec x$. Suppose\nwe have fixed a primitive recursive test $D(\\vec x,w)$,\nwritten using its ordinary arithmetic graph, and a PA proof of\n\\[\n \\forall\\vec x\\,\\Bigl(A(\\vec x)\\ \\longleftrightarrow\\\n                                 \\neg\\exists w\\,D(\\vec x,w)\\Bigr).\n\\]\nThis includes the case when the right side is the definition\nof $A(\\vec x)$. Allow constants to depend on these fixed data.\nFor each $m$ there is an $\\E$-proof of $\\mathcal R_A(\\bar m)$\nof $O_A(m+1)$ characters. Each line has expanded length\n$O_A(m+1)$. A single construction on codes produces these\nproofs, and PA proves that its outputs are proofs with the\nindicated bounds. The statement holds also for the conjunction\nof finitely many such families fixed in advance.\n\\end{theorem}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "9.1",
+      "label": "lem:bits",
+      "page": "I-36",
+      "pdf_page": 38,
+      "source_line": 2698,
+      "statement_tex": "\\begin{lemma}[Selected integers]\\label{lem:bits}\nLet $z_1,\\ldots,z_m$ be the rows of an addition program starting\nfrom $0,1$. Take $w$ with all entries less than $2^w$ and\n$w\\ge\\lceil\\log_2(m+2)\\rceil$. Write $L_i=S^{z_i}0$.\nSuppose $s_1,\\ldots,s_m$ are formulas and the hypotheses guarantee\nexactly one true $s_i$. Suppose a variable $y$ satisfies\n$s_i\\to y=L_i$ under these hypotheses.\n\nWith $O(m+w)$ additional named steps one can form a list of\n$w$ formulas $G_0,\\ldots,G_{w-1}$ with the following properties.\n\\begin{enumerate}\n\\item Under every propositional valuation selecting precisely $i$,\n$G_j$ has the value of bit $j$ of $z_i$, numbering from the right\nstarting at zero.\n\\item Arithmetic proves, under the hypotheses, $y<2^w$ and\n$G_j\\leftrightarrow\\operatorname{Bit}(y,S^j0)$ for all $j<w$,\nwithin the same budget.\n\\end{enumerate}\nThe input formulas and the proofs of the stated hypotheses are\ncharged separately. We may always take $w=m+2$.\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "corollary",
+      "number": "9.3",
+      "label": "cor:comparisons",
+      "page": "I-39",
+      "pdf_page": 41,
+      "source_line": 2959,
+      "statement_tex": "\\begin{corollary}\\label{cor:comparisons}\nFor a fixed number of selected entries of an $O(h)$-row addition\nprogram one can use comparisons of sums and differences with bounded\ncoefficients in a propositional verification at cost $O(h)$.\n\\end{corollary}"
+    },
+    {
+      "paper": "I",
+      "kind": "theorem",
+      "number": "10.1",
+      "label": "thm:stretch",
+      "page": "I-42",
+      "pdf_page": 44,
+      "source_line": 3141,
+      "statement_tex": "\\begin{theorem}[Term comparison]\\label{thm:stretch}\nFix $0<\\alpha<1/2$ and suppose $b=O(h^\\alpha)$.\nA selector of size $O(h)$ specifies requests\n\\[\n                            (i,x,E,D,T).\n\\]\nHere $i$ is a field index from a list of size $O(h)$, $x$ is\na variable label and $E,D,T$ are intervals as above.\nUse one indicator per possible field, variable and output\nindex, and binary digits for the cuts. Assume the following\nfacts about the accepted requests.\n\\begin{enumerate}\n\\item All three intervals are terms and $D=E[T/x]$.\n\\item In each field the variable $x$ and the word $T$ are\nfixed. The positions specifying $T$ may vary.\n\\end{enumerate}\nThen $O_\\alpha(h)$ named steps suffice to prove in arithmetic,\nsimultaneously for every accepted request, that the three words\nare terms and satisfy the indicated substitution identity.\n\nIn particular this verifies an explicit list of $O(h)$ true\nsubstitution records on the grammar outputs. There is no\nrestriction on the number of $x$'s in $T$, on its other labels\nor on where the grammar cuts the terms.\n\\end{theorem}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "10.2",
+      "label": "lem:trace-weight",
+      "page": "I-44",
+      "pdf_page": 46,
+      "source_line": 3270,
+      "statement_tex": "\\begin{lemma}[One weighted count]\\label{lem:trace-weight}\nOne can choose the $a_y$ so that, for all intervals $P,Q,T$\nof all the outputs, all variable labels $x$ and all integers\n$0\\le k\\le N$,\n\\begin{equation}\\label{eq:trace-separate}\n w(Q)-w(P)=k(w(T)-a_x)\n \\quad\\Longrightarrow\\quad\n \\nu(Q)-\\nu(P)=k(\\nu(T)-e_x).\n\\end{equation}\nThe weights have $O(b)$ bits each and a joint addition program\nof size $O(h+b\\log(h+2))$ starting from zero and one.\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "10.3",
+      "label": "lem:trace-cut",
+      "page": "I-47",
+      "pdf_page": 49,
+      "source_line": 3515,
+      "statement_tex": "\\begin{lemma}[Displacement of a passing cut]\\label{lem:trace-cut}\nSuppose externally that $D=E[T/x]$. Every pair $p,f(p)$\npasses the cut tests. Conversely, if $p,q$ passes and\n$q=f(p')$ for some $p'$, there is an integer $\\ell$ with\n$|\\ell|\\le 2d$ and\n\\begin{align}\n                p'-p &=\\ell L,  \\label{eq:trace-disp}\\\\\n c(E[0:p'])-c(E[0:p])&=\\ell(m-1),\\nonumber\\\\\n                q-f(p)&=\\ell m L.\\nonumber\n\\end{align}\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "10.5",
+      "label": "lem:trace-jump",
+      "page": "I-49",
+      "pdf_page": 51,
+      "source_line": 3663,
+      "statement_tex": "\\begin{lemma}[Safe descents in the true instance]\\label{lem:trace-jump}\nSuppose externally that $D=F(E)$ and $r\\le m<2r$.\n\\begin{enumerate}\n\\item A guarded pair $(V,W)$ is genuinely matched if\n\\begin{equation}\\label{eq:trace-large}\n               |V|>2dL\\qquad\\text{or}\\qquad |W|>4drL .\n\\end{equation}\n\\item From a genuinely matched pair $(V,W)$, choose any\nguarded pair of strict descendants $(V_1,W_1)$ with\n\\begin{equation}\\label{eq:trace-heavy}\n                2|V_1|>|V|,\\qquad 2|W_1|>|W|.\n\\end{equation}\nThen $(V_1,W_1)$ is genuinely matched.\n\\item From a genuinely matched pair $(V,W)$ satisfying\n\\begin{equation}\\label{eq:trace-small}\n                |V|\\le L\\qquad\\text{or}\\qquad |W|\\le rL ,\n\\end{equation}\n\\emph{every} guarded pair of strict descendants is genuinely\nmatched.\n\\end{enumerate}\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "10.6",
+      "label": "lem:trace-internal",
+      "page": "I-51",
+      "pdf_page": 53,
+      "source_line": 3788,
+      "statement_tex": "\\begin{lemma}[Arithmetic sufficiency]\\label{lem:trace-internal}\nPA proves that (A) and (B) imply $D=E[T/x]$, assuming parsed\nterms, $r,L,d\\ge1$ with $L=|T|-1$, and a move bound at least\n$J_*$. It needs no assumption about the accuracy of $r$ or the\nnumerical annotations in the guard.\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "10.7",
+      "label": "lem:trace-read",
+      "page": "I-54",
+      "pdf_page": 56,
+      "source_line": 4038,
+      "statement_tex": "\\begin{lemma}[Retrieving many grammar rows]\\label{lem:trace-read}\nConsider a table of $O(h)$ indexed rows. Each has a bounded\nnumber of numerical fields given by a joint addition program\nof size $O(h)$ and width $w_*$, and a bounded number of\nBoolean fields with the two meanings of\nSection~\\ref{sec:tools}. Consider a coded calculation\nrequesting at most\n\\[\n                          t=O(b\\log(b+2))\n\\]\nrows, with repetitions allowed. Both the indices and\nthe proposed answers can be part of the calculation to be\nchecked. There are Boolean conditions costing $O_\\alpha(h)$\nnamed steps with these two properties.\n\\begin{enumerate}\n\\item In every valuation obeying the conditions, each\nrequested index gets the actual record for that index.\n\\item For the true answers to the requests, arithmetic\nproves that auxiliary bits satisfying the conditions exist.\n\\end{enumerate}\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "corollary",
+      "number": "10.8",
+      "label": "cor:trace-hidden",
+      "page": "I-61",
+      "pdf_page": 63,
+      "source_line": 4582,
+      "statement_tex": "\\begin{corollary}[One witness for the entire field]\\label{cor:trace-hidden}\nIn Theorem~\\ref{thm:stretch} the selector may omit the\nintervals for $T$. Suppose that each field has a fixed\nvariable $x$ and that a common term $T$ works for all its\naccepted pairs $E,D$. Arithmetic can prove, at the same cost,\nthat each field has such a common term. If the field has an\nactive occurrence, meaning an $x$ in some selected source\nterm, the witness is a subtree of one of the targets.\n\\end{corollary}"
+    },
+    {
+      "paper": "I",
+      "kind": "corollary",
+      "number": "10.9",
+      "label": "cor:trace-range",
+      "page": "I-62",
+      "pdf_page": 64,
+      "source_line": 4645,
+      "statement_tex": "\\begin{corollary}\\label{cor:trace-range}\nIn Theorem~\\ref{thm:stretch} allow arbitrary requests\n$(x,E,D,T)$ with no field condition. On requests with\n$|T|>1$ and $m\\ge1$ suppose two positive integers $r_-,r_+$\nof $O(b)$ bits are available from the selector with\n\\[\n              r_-\\le m\\le r_+,\\qquad r_+\\le2^a r_- .\n\\]\nLet $a=O(h^\\beta)$ for fixed $\\beta\\ge0$ with\n$2\\alpha+\\beta<1$. Then the linear named-step conclusion\nstill holds, with the constant depending on both exponents.\nIn particular for $\\alpha<1/3$ no estimate is needed. We\nmay take $r_-=1$, $r_+=2^b$ and $a=b$.\n\\end{corollary}"
+    },
+    {
+      "paper": "I",
+      "kind": "proposition",
+      "number": "12.1",
+      "label": "prop:scope",
+      "page": "I-67",
+      "pdf_page": 69,
+      "source_line": 4976,
+      "statement_tex": "\\begin{proposition}[Scope]\\label{prop:scope}\nA bounded number of these questions, each with a freely chosen\nmatrix and equation, can be verified in $O_\\alpha(h)$ named\nsteps for arbitrary input labels if $b=O(h^\\alpha)$ and\n$\\alpha<1/3$. For $\\alpha<1/2$ the same estimate holds if\nthe labels belong to a fixed bounded set. The latter estimate\nalso applies to matrices containing no binder of the name\nasked about, even if the names vary over an unbounded set.\n\\end{proposition}"
+    },
+    {
+      "paper": "I",
+      "kind": "corollary",
+      "number": "12.3",
+      "label": "cor:logic-size",
+      "page": "I-70",
+      "pdf_page": 72,
+      "source_line": 5228,
+      "statement_tex": "\\begin{corollary}\\label{cor:logic-size}\nFor arbitrary labels in Proposition~\\ref{prop:scope} it is\nenough to have\n\\[\n b_{\\rm log}=\\lceil\\log_2(h+N_{\\rm log}+2)\\rceil\n      =O(h^\\delta),\\qquad \\delta<1/3,\n\\]\nwhere $N_{\\rm log}$ is the maximum number of logical tokens\nin an output, counting each equation once. The full width\n$b$ can still be $O(h^\\alpha)$ with $\\alpha<1/2$.\n\\end{corollary}"
+    },
+    {
+      "paper": "I",
+      "kind": "corollary",
+      "number": "12.4",
+      "label": "cor:local-scope",
+      "page": "I-71",
+      "pdf_page": 73,
+      "source_line": 5322,
+      "statement_tex": "\\begin{corollary}\\label{cor:local-scope}\nThe estimate for $\\alpha<1/2$ applies if at most a fixed\nnumber of distinct names from $\\mathcal B$ bind simultaneously\non any path inside any queried matrix. Repeated binders of\nthe same name count once.\n\nMore generally, it suffices that the total number of pairs\n$(G,x)$ with $G$ relevant and $x\\in\\mathcal B$ among its\nunmatched binder names be $O(h)$.\n\\end{corollary}"
+    },
+    {
+      "paper": "I",
+      "kind": "proposition",
+      "number": "12.5",
+      "label": "prop:translate",
+      "page": "I-72",
+      "pdf_page": 74,
+      "source_line": 5381,
+      "statement_tex": "\\begin{proposition}\\label{prop:translate}\nIn the bracketed grammar write $e_G(x),f_G(x)$ for presence\nand first position as in Proposition~\\ref{prop:scope}.\nFix $C$. Suppose there are integers $B_x$, one per queried\nlabel, such that for every relevant row $G$ the set\n\\[\n           \\{f_G(x)-B_x : x\\in\\mathcal B,\\ e_G(x)=1\\}\n\\]\nhas at most $C$ members. The integers themselves need have\nno given bound or prescribed representation.\n\nFor $b=O(h^\\alpha)$, $\\alpha<1/2$, we can verify the\npresence and first positions for any $O(b)$ requested\nrelevant rows and a common input label in\n$O_{\\alpha,C}(h)$ named steps. This suffices for the\nscope queries by taking the canonical pieces.\n\\end{proposition}"
+    },
+    {
+      "paper": "I",
+      "kind": "proposition",
+      "number": "12.6",
+      "label": "prop:direction",
+      "page": "I-74",
+      "pdf_page": 76,
+      "source_line": 5526,
+      "statement_tex": "\\begin{proposition}\\label{prop:direction}\nFor arbitrary binder names the scope calculation has\nlinear named cost if $b=O(h^\\alpha)$ for $\\alpha<1/2$\nand $u^2v=O(h^{1-\\rho})$ for some fixed $\\rho>0$.\n\\end{proposition}"
+    },
+    {
+      "paper": "I",
+      "kind": "proposition",
+      "number": "13.1",
+      "label": "prop:boolean",
+      "page": "I-77",
+      "pdf_page": 79,
+      "source_line": 5701,
+      "statement_tex": "\\begin{proposition}[Propositional axiom check]\\label{prop:boolean}\nSuppose a joint $O(h)$ grammar of bracketed formula words\nwith $b=O(h^\\alpha)$, $\\alpha<1/2$, gives tautologies,\npossibly preceded by strings of universal quantifiers.\nThe assertion that all their bare matrices are tautologies\nhas a proof of $O_\\alpha(h)$ named steps.\n\\end{proposition}"
+    },
+    {
+      "paper": "I",
+      "kind": "theorem",
+      "number": "14.1",
+      "label": "thm:maintrace",
+      "page": "I-89",
+      "pdf_page": 91,
+      "source_line": 6610,
+      "statement_tex": "\\begin{theorem}[Dependence on expansion]\\label{thm:maintrace}\nLet a file of at most $k$ characters prove $\\Box_{\\E}P\\to P$,\nwhere $P$ is a sentence of length $n$. For each $\\epsilon>0$,\nthere are constants, independent of the file, such that\n\\begin{equation}\\label{eq:bound}\n  \\ell_{\\E}(P)\n   \\le C_\\epsilon\\bigl(k+n^c+\\lambda^{2+\\epsilon}\n                                    +\\mu^{2+\\epsilon}\\nu\\bigr).\n\\end{equation}\nThe last term is at most $\\mu^{3+\\epsilon}$. In particular\nthe strong bound holds on premise files with\n\\[\n          \\lambda=O(g(k)^\\alpha+n^a),\\qquad\n          \\mu=O(g(k)^\\delta+n^a),\\qquad\n          0<\\alpha<1/2,\\quad 0<\\delta<1/3\n\\]\nfor fixed exponents and constants, where\n$g(k)=1+\\lceil k/\\log_2(k+2)\\rceil$.\n\nIf $D$ is polynomial in $k+n$ the condition on $\\mu$ is\nunnecessary in this consequence. Independently, the term\n$\\mu^{2+\\epsilon}\\nu$ can be omitted from \\eqref{eq:bound}, and the\nhypothesis on $\\mu$ from its consequence, if the binding\nquestions on the retained matrices satisfy\nCorollary~\\ref{cor:local-scope} or Proposition~\\ref{prop:translate}\nwith the linear grammar budget $O(g(k)+n+1)$.\nFor this purpose one asks about the substituted name at\nuniversal instantiation and induction, and the tested name in\nthe vacuity axiom. A name which is never bound in the relevant\nmatrix can be handled by the absence check in\nProposition~\\ref{prop:scope}.\n\\end{theorem}"
+    },
+    {
+      "paper": "I",
+      "kind": "corollary",
+      "number": "14.2",
+      "label": "cor:exactend",
+      "page": "I-91",
+      "pdf_page": 93,
+      "source_line": 6765,
+      "statement_tex": "\\begin{corollary}\\label{cor:exactend}\nWith the notation of Theorem~\\ref{thm:maintrace}, one has\n\\[\n      \\ell_{\\E}(P)\\le C'_\\epsilon\n          (k+1+\\lambda^{2+\\epsilon}+\\mu^{2+\\epsilon}\\nu).\n\\]\nIf one uses an alternative scope hypothesis to drop the last\nterm, require it also for the closedness test on $P$, charging\n$O(g(k))$ for the auxiliary data in that hypothesis.\nIn particular, polynomial $L$ in $k$ gives $O(k+1)$ characters\nwithout an extra condition on $n$.\n\\end{corollary}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "A.1",
+      "label": "lem:templates",
+      "page": "I-98",
+      "pdf_page": 100,
+      "source_line": 7272,
+      "statement_tex": "\\begin{lemma}[Fixed templates]\\label{lem:templates}\nFor a fixed list of formula templates and a fixed number of\nsuccessive operations of numeral insertion and quotation, let\n$u$ be one plus the sum of the bit lengths of the arguments.\n\\begin{enumerate}\n\\item A fixed proof with these numerical parameters can be\nspecialized, and the codes of the resulting instances identified,\nin $O(u)$ characters. The same estimate includes identification\nof the bit lengths by binary numerals. The expanded lines in\nthis calculation have length polynomial in $u$.\n\\item Joining a fixed number of files, with a fixed number of\nadditional modus ponens steps, costs at most a constant times\nthe combined written lengths plus the lengths of any additional\nformulas printed in full. PA proves the size estimates for these\noperations on file codes.\n\\end{enumerate}\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "lemma",
+      "number": "A.2",
+      "label": "lem:plain",
+      "page": "I-100",
+      "pdf_page": 102,
+      "source_line": 7363,
+      "statement_tex": "\\begin{lemma}[Plain proofs]\\label{lem:plain}\nLet $P_{\\vec x}$ be a numeral instance of a fixed template.\nIf $\\Box_m P_{\\vec x}\\to P_{\\vec x}$ has a plain proof of\nlength $k$, then $P_{\\vec x}$ has a plain proof of length\nat most $m$ whenever\n\\[\n             m\\ \\ge\\ p_0\\left(k+1+\\operatorname{bit}(m)\n                                    +\\sum_i\\operatorname{bit}(x_i)\\right)\n\\]\nfor a fixed polynomial $p_0$. The box refers to $\\E$.\nThe same implication holds if the premise instead uses\n$H(m,\\#P_{\\vec x})$ for this box. In both cases we can\nwrite the output in time polynomial in the argument of\n$p_0$, even when $m$ itself is much larger.\n\\end{lemma}"
+    },
+    {
+      "paper": "I",
+      "kind": "theorem",
+      "number": "B.1",
+      "label": "thm:depth",
+      "page": "I-101",
+      "pdf_page": 103,
+      "source_line": 7461,
+      "statement_tex": "\\begin{theorem}\\label{thm:depth}\nLet $T_r$ restrict induction in $\\E$ to matrices of quantifier\ndepth less than $r$. Let $\\operatorname{Con}(\\bar r)$ be its consistency statement.\nFor a fixed constant $c_9$, there is a $T_{r+c_9}$-proof of\n$\\operatorname{Con}(\\bar r)$ of length $O((r+1)\\log_2(r+2))$, with expanded\nlines of length $O(r+1)$. Assuming consistency of $\\E$, every\n$\\E$-proof of $\\operatorname{Con}(\\bar r)$ has length $\\Omega(r\\log_2(r+2))$\nfor large $r$.\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "theorem",
+      "number": "4.1",
+      "label": "thm:hand",
+      "page": "II-12",
+      "pdf_page": 121,
+      "source_line": 8765,
+      "statement_tex": "\\begin{theorem}[Repeatable human intervention]\\label{thm:hand}\nFix the interface and the templates just described. There is a\nconstant $C$ with the following property. Given $\\pi$ as above,\nfor every $N\\ge1$ and every integer\n\\[\n                           b\\ge C\\bigl(N+K(\\pi,w)\\bigr)\n\\]\none can construct a single file $u$ of length at most\n$\\lfloor b/2\\rfloor$. From $u$ and the index of any valid baseline,\nappending two records gives a certificate of length at most $b$\nfor that baseline.\n\nSuppose $\\E$ is consistent. From any initially licensed\nconfiguration, after any finite history of admitted changes,\neach required human intervention has a physically valid target\nand an accepted certificate obtained in this way. This includes\nhistories of custom configurations proposed by an arbitrary AI.\nThe same file $u$ works for the entire history while $w,N,b$\nand the interface remain fixed.\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "corollary",
+      "number": "4.2",
+      "label": "cor:extend",
+      "page": "II-15",
+      "pdf_page": 124,
+      "source_line": 8969,
+      "statement_tex": "\\begin{corollary}[Independent proposals]\\label{cor:extend}\nThere is a constant $c_{\\rm join}$ such that, given $u$, a file of\nlength $l$ for $V^{\\mathrm{phys}}_{1,x}$ can be converted to a\nfile for $V_{1,x}$ of length at most\n\\[\n                         c_{\\rm join}\\bigl(\\operatorname{len}(u)+l+d_x\\bigr).\n\\]\nFor a well-formed proposal this licenses the configuration\nwhenever the display is at most $b$. In particular, for\n$b\\ge C'(N+K(\\pi,w))$ one can accommodate all proposals with\n$l+\\operatorname{bit}(x)\\le c'b$, for some fixed $C'>0,c'>0$.\n\\end{corollary}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "4.3",
+      "label": "prop:lower",
+      "page": "II-15",
+      "pdf_page": 124,
+      "source_line": 9010,
+      "statement_tex": "\\begin{proposition}[Two lower bounds]\\label{prop:lower}\nThere is a constant $c>0$ such that for every $N\\ge1$,\n\\[\n            b_*(w,N)+1\\ \\ge\\ c\\bigl(N+\\ell_{\\E}(S(\\bar w))\\bigr).\n\\]\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "theorem",
+      "number": "5.1",
+      "label": "thm:pricejob",
+      "page": "II-18",
+      "pdf_page": 127,
+      "source_line": 9173,
+      "statement_tex": "\\begin{theorem}[Cost of auditing the job checker]\\label{thm:pricejob}\nWith the coding below, for each fixed $\\lambda$ and all large $n$,\n\\begin{align*}\n n-O_\\lambda(\\log(n+2))&\n          <\\ell_{\\E}(R_\\lambda(\\bar n))\\le Cn,\\\\\n n-O(\\log(n+2))&\n          <\\ell_{\\E}(R(\\bar n))\\le Cn .\n\\end{align*}\nThe proofs for the upper bounds can have all expanded lines\nof length $O(n)$. The lower bounds apply to arbitrary files\nin $\\E$.\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "lemma",
+      "number": "5.2",
+      "label": "thm:price",
+      "page": "II-21",
+      "pdf_page": 130,
+      "source_line": 9384,
+      "statement_tex": "\\begin{lemma}[Auditing induction of bounded depth]\\label{thm:price}\nFor large $r$ the shortest $\\E$-proofs of $S(\\bar r)$\nand of $S_0(\\bar r)$ have length $\\Theta(r\\log_2(r+2))$.\nThere are proofs in $T_{r+c_8}$ of these lengths up to\nconstant factors, with expanded lines of length $O(r+1)$,\nfor a fixed integer $c_8$.\n\\end{lemma}"
+    },
+    {
+      "paper": "II",
+      "kind": "theorem",
+      "number": "6.2",
+      "label": "thm:threshold",
+      "page": "II-24",
+      "pdf_page": 133,
+      "source_line": 9586,
+      "statement_tex": "\\begin{theorem}[The cost of retaining human control]\\label{thm:threshold}\nLet $b_{\\rm any}(n,N)$ be the least cap at which even one\nwell-formed configuration of either tag has a passing file.\nLet $b_{\\rm all}(n,N)$ be the least cap at which every baseline\nhas such a file. Assume consistency of\n$\\E$. There are constants $c,C>0$ such that, for $N\\ge1$ and\nall sufficiently large $n$,\n\\[\n       c(N+n)\\le b_{\\rm any}(n,N)\\le b_{\\rm all}(n,N)\n                                      \\le C(N+n).\n\\]\nAt every $b\\ge C(N+n)$ a single protected file and two\nadditional records suffice for every required handover,\nafter any finite history, as in Theorem~\\ref{thm:hand}.\nThe lower bound even allows the initial package to refuse\nall AI work. For the encoding \\eqref{eq:layout}, uniformly\nin $N$, one has the stronger estimate\n\\[\n           b_{\\rm any}(n,N)> n-O(\\log(n+2)).\n\\]\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "6.3",
+      "label": "prop:locked",
+      "page": "II-26",
+      "pdf_page": 135,
+      "source_line": 9719,
+      "statement_tex": "\\begin{proposition}\\label{prop:locked}\nAssume consistency of $\\E$. With $N=2$, a service can open at cap $O(\\log(n+2))$ under\nthe simpler rule and admit a useful job. A human request to\ntake over with new allowance zero and proof limit $n$ can\npass every physical test and still have no acceptable\ndestination file. The least cap supporting \\emph{all} baselines\nunder this simpler rule is $\\Theta(n)$.\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "corollary",
+      "number": "7.1",
+      "label": "cor:cash",
+      "page": "II-28",
+      "pdf_page": 137,
+      "source_line": 9872,
+      "statement_tex": "\\begin{corollary}[Withdrawing approval of a particular dispatcher]\n\\label{cor:cash}\nAssume consistency of $\\E$. Write\n$h(s)=\\ell_{\\E}(L(\\overline{\\lambda_0},\\overline{d_s}))$.\nFor some constants $c,C$ and all sufficiently large $s$,\n\\[\n                       s-c\\log_2(s+2)<h(s)\\le Cs .\n\\]\nIf the site offers both settings, it can refuse $D_s$ at\n$m=\\lfloor s/2\\rfloor$ and approve it at $m=\\lceil Cs\\rceil$\nwithout changing the allowance or the pending job records.\n\\end{corollary}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "7.2",
+      "label": "prop:faithful",
+      "page": "II-29",
+      "pdf_page": 138,
+      "source_line": 9941,
+      "statement_tex": "\\begin{proposition}[The cost of honoring free requests]\\label{prop:faithful}\nAssume consistency of $\\E$. For all sufficiently large $s$,\n\\[\n       s-O(\\log(s+2)) <\n       \\min_d \\ell_{\\E}(F(\\bar s,\\bar d)) \\le Cs .\n\\]\nThere is no bound on the size of the proposed program $d$.\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "corollary",
+      "number": "7.3",
+      "label": "cor:queue",
+      "page": "II-30",
+      "pdf_page": 139,
+      "source_line": 10011,
+      "statement_tex": "\\begin{corollary}[A permission the operator can withdraw]\\label{cor:queue}\nAssume consistency of $\\E$. Keep a protected queue of new\nrequests at child limit $s$.\nAn ordinary program must supply a proof of $L$ and cannot\nread this queue. To read it, a dispatcher must supply a\nproof of $F(s,d)$. Both kinds of proof are subject to\nthe current job limit $m$.\n\nAt allowance $\\lambda_0=10$, for large $s$ and provided both\nlimits are offered, the operator has the following choices.\n\\begin{itemize}\n\\item At $m=\\lfloor s/2\\rfloor$, no implementation can qualify\nfor queue access. The fixed six-unit job still qualifies.\n\\item At $m=\\lceil Cs\\rceil$, the standard dispatcher can\nqualify for queue access.\n\\end{itemize}\nThe same conclusion holds for any fixed positive allowance\nwith an elementary job within it. The budget for retaining\nhuman intervention still has order $N+n$.\n\\end{corollary}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "7.4",
+      "label": "prop:planner",
+      "page": "II-31",
+      "pdf_page": 140,
+      "source_line": 10114,
+      "statement_tex": "\\begin{proposition}[Free choice after reading]\\label{prop:planner}\nFor each document and control input, suppose the planner\ncan choose any admitted program or the fallback. Count\nsteps from the start of the chosen program. The charge\nbound holds for every choice and document, and destinations\nagree for every pair of documents and choices at a common\ncontrol input, if and only if every admitted program satisfies\n\\eqref{eq:anchor}.\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "theorem",
+      "number": "7.5",
+      "label": "thm:strict",
+      "page": "II-34",
+      "pdf_page": 143,
+      "source_line": 10341,
+      "statement_tex": "\\begin{theorem}[Delegation with a bound on transfers]\\label{thm:strict}\nAssume consistency of $\\E$ and fix $\\lambda_0$. For a constant\n$C$ and every $h\\ge 1$,\n\\[\n  2^h < \\min_d \\ell_{\\E}(G_{\\overline{\\lambda_0}}(\\bar h,\\bar d))\n                                                      \\le C\\,2^h .\n\\]\nA limit of $n$ characters on the initial proof permits a\nmaximum of $\\Theta(\\log(n+2))$ actual grants in a session\nas $n$ grows. Allowing any proposed role and using $G$\nas the job contract preserves the handover estimates of\nTheorem~\\ref{thm:threshold}.\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "theorem",
+      "number": "7.6",
+      "label": "thm:dispatcher",
+      "page": "II-36",
+      "pdf_page": 145,
+      "source_line": 10515,
+      "statement_tex": "\\begin{theorem}[Delegation through induction fragments]\\label{thm:dispatcher}\nAssume consistency of $\\E$. There are fixed integers\n$r_0,c_8\\ge1$ such that for $s\\ge r_0$,\n\\[\n T_s\\nvdash L(\\overline{\\lambda_0},\\overline{d'_s}),\\qquad\n T_{s+c_8}\\vdash L(\\overline{\\lambda_0},\\overline{d'_s}).\n\\]\nThe latter proof can have length $O(s\\log(s+2))$.\nStarting with the site's check at $T_r$, the longest\nuninterrupted chain of dispatchers $D'_s$ with $s\\ge r_0$\nhas order $r$ as $r$ grows. Both least handover budgets\nfrom Theorem~\\ref{thm:threshold} have order\n$N+r\\log_2(r+2)$.\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "7.7",
+      "label": "prop:guard",
+      "page": "II-38",
+      "pdf_page": 147,
+      "source_line": 10637,
+      "statement_tex": "\\begin{proposition}[Safety and preservation of behavior]\\label{prop:guard}\nAssume consistency of $\\E$. For all sufficiently large $s$\nthe device always agrees with $D_s$ on the stated observations,\nyet the proof lengths satisfy\n\\[\n \\ell_{\\E}(Y(\\bar s))=O(\\log(s+2)),\\qquad\n s-O(\\log(s+2))<\\ell_{\\E}(Z(\\bar s))\\le Cs .\n\\]\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "theorem",
+      "number": "8.1",
+      "label": "thm:open",
+      "page": "II-42",
+      "pdf_page": 151,
+      "source_line": 10885,
+      "statement_tex": "\\begin{theorem}[A service chosen after the site is built]\\label{thm:open}\nThere are constants $C,C_1,c$ depending only on the fixed\ntemplates and calculus with the following property. For\n$N,t\\ge1$ and\n\\[\n            b\\ge t+C\\bigl(N+\\log_2^c(t+N+2)\\bigr),\n\\]\nthe site can prepare a file before seeing any service.\nFor every credential $p$ and every legal index $i$ it can\nuse that file to give a license of length at most\n\\[\n          \\operatorname{len}(p)+\n                C_1\\bigl(N+\\log_2^c(b+2)\\bigr)\\ \\le\\ b .\n\\]\nThe same prepared file works through arbitrarily many\nreplacements. No bound on the expansion of $p$ is required.\nUnder consistency of $\\E$, every admitted service satisfies\nits safety law.\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "corollary",
+      "number": "8.2",
+      "label": "cor:sharpopen",
+      "page": "II-44",
+      "pdf_page": 153,
+      "source_line": 11072,
+      "statement_tex": "\\begin{corollary}[The coefficient one is necessary]\\label{cor:sharpopen}\nAssume consistency of $\\E$. Take $A(e)=L(0,e)$ and fix $N$.\nFor an unbounded sequence of credential limits $t$, any cap\nadmitting even one valid configuration satisfies\n\\[\n                         b\\ge t-O_N(\\log(t+2)).\n\\]\nNo fixed fraction of $t$ smaller than one can replace the\nleading $t$ of Theorem~\\ref{thm:open}, even allowing an\narbitrary $o(t)$ additive error.\n\\end{corollary}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "8.3",
+      "label": "prop:policysharp",
+      "page": "II-45",
+      "pdf_page": 154,
+      "source_line": 11138,
+      "statement_tex": "\\begin{proposition}[Paying for the policy and the queue]\\label{prop:policysharp}\nAssume consistency. For every sufficiently large $t$,\na license for even one valid state entails\n$b\\ge t-O(\\log(t+2))$. Let $b_{\\rm all}^{\\,\\rm new}$ be\nthe least cap sufficient for every service with a credential\nand every legal index. For some $c_0>0$,\n\\[\n t+c_0N-O(\\log(t+2))\\ \\le\\ b_{\\rm all}^{\\,\\rm new}\\\n           \\le\\ t+O\\bigl(N+\\log^c(t+N+2)\\bigr).\n\\]\nIn particular $b_{\\rm all}^{\\,\\rm new}/t\\to1$ whenever $N=o(t)$.\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "8.4",
+      "label": "prop:nobudget",
+      "page": "II-45",
+      "pdf_page": 154,
+      "source_line": 11167,
+      "statement_tex": "\\begin{proposition}\\label{prop:nobudget}\nAssume consistency. Return to the universal interpreter\nof Section~\\ref{sec:joblaw}, with $A(e)=L(0,e)$ and $N=1$.\nEvery $e$ with $\\E\\vdash A(\\bar e)$ can be installed at\nindex zero for some $t,b$. Even allowing $t$ to vary freely,\nno total computable function of $\\operatorname{bit}(e)$\nbounds the least such $b$ for all these $e$.\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "theorem",
+      "number": "A.1",
+      "label": "thm:converse",
+      "page": "II-49",
+      "pdf_page": 158,
+      "source_line": 11431,
+      "statement_tex": "\\begin{theorem}[A converse for the uncapped rule]\\label{thm:converse}\nThe first assertion below is the strong quantitative\nL\\\"ob estimate of MAIS-O10 \\cite{MAIS,Oten} in the present\ncalculus. The following assertions about $\\E$ are\nequivalent. The constants and exponents may change.\n\\begin{enumerate}\n\\item For every sentence $P$ with $\\ell_{\\E}(\\Box P\\to P)\\le k$,\n\\[\n                 \\ell_{\\E}(P)=O(k+(|P|+1)^c).\n\\]\n\\item For every closed arithmetic specification $A$ with\n$\\ell_{\\E}(A)\\le k$,\n\\[\n                          \\tau(A)=O(k+(|A|+1)^c).\n\\]\n\\end{enumerate}\nThe constants in the second assertion are independent of\nthe specification. The implication from the second assertion\nto the first only needs specifications of the form\n$A=\\Box P\\to P$.\n\\end{theorem}"
+    },
+    {
+      "paper": "II",
+      "kind": "proposition",
+      "number": "B.1",
+      "label": "prop:uniformaudits",
+      "page": "II-52",
+      "pdf_page": 161,
+      "source_line": 11589,
+      "statement_tex": "\\begin{proposition}[Uniformly written audits]\\label{prop:uniformaudits}\nThe sharp upper bound of Theorem~\\ref{thm:threshold} also\nfollows from Appendix~\\hyperref[sec:depth]{\\textup{I.\\ref*{sec:depth}}} and the elementary\npolynomial lemma in Section~\\hyperref[sec:plain]{\\textup{I.\\ref*{sec:plain}}}. It holds even\nif both gates impose a second limit, requiring every expanded\nformula line to have at most as many characters as the\nrespective file budget. With those checks included the\nlower bounds in Theorem~\\ref{thm:threshold} continue to hold.\n\\end{proposition}"
+    },
+    {
+      "paper": "II",
+      "kind": "corollary",
+      "number": "B.2",
+      "label": "cor:polycheck",
+      "page": "II-54",
+      "pdf_page": 163,
+      "source_line": 11715,
+      "statement_tex": "\\begin{corollary}[Polynomial time for checking certificates]\n\\label{cor:polycheck}\nThere is a version of both gates in which checking a certificate\nagainst its expected formula takes polynomial time in the\nrespective character budget. For $b$ in the sufficient range\nthe common file can be printed on a fixed multitape machine\nin time $O(n+\\operatorname{poly}(\\log(b+2)))$, using\n$\\operatorname{poly}(\\log(b+2))$ working space beyond the\noutput. The system and its proof templates are fixed.\nAll the bounds of\nTheorem~\\ref{thm:threshold} still hold, including the leading\ncoefficient in its last assertion.\n\\end{corollary}"
+    }
+  ]
+}

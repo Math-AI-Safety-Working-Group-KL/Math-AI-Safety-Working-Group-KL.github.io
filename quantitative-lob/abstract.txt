@@ -1,0 +1,9 @@
+Quantitative Löb bounds and human control
+Version 1.0.1, 28 December 2026
+Drafted by ChatGPT 6.3 Astra
+Human understanding and curation by:
+Yash Lodha (Purdue University)
+Thomas Koberda (University of Virginia)
+Arman Darbinyan (University of Southampton)
+
+How long a proof of P can we obtain from a proof of “if P is provable, then P”? For a presentation of Peano arithmetic that charges for string abbreviations, we give a linear bound when each line of the supplied proof expands at most polynomially in the written length of the supplied proof. We give a general polynomial estimate and leave unrestricted strong MAIS-O10 open. A second theorem treats a single premise in which provability itself has a length limit. We apply it to a model of human intervention in AI services. Each incoming team must certify the availability of the next handover. Assuming consistency, for N slots and sufficiently large maximum tool-proof length n, the required certificate capacity has order N+n. One stored proof can be reused throughout the prescribed transfers. The model assumes an independent stop mechanism and bounds evidence length, not response time.
