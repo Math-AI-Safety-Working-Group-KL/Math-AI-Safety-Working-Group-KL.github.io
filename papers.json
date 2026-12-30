@@ -1,0 +1,99 @@
+{
+  "archive": "Math AI Safety Working Group",
+  "url": "https://math-ai-safety-working-group-kl.github.io/",
+  "papers": [
+    {
+      "id": "quantitative-lob",
+      "title": "Quantitative Löb bounds and human control",
+      "version": "1.0.1",
+      "date": "2026-12-28",
+      "topics": [
+        "Provability logic",
+        "Proof complexity",
+        "Human control"
+      ],
+      "problems": [
+        1,
+        10
+      ],
+      "summary": "How much does applying Löb’s rule cost? Linear overhead under polynomial expansion, general polynomial overhead in the specified calculus, and an application to repeatable human intervention.",
+      "paperfile": "quantitative-lob/quantitative-lob.pdf",
+      "source": "quantitative-lob/quantitative-lob.tex",
+      "abstract": "How long a proof of P can we obtain from a proof of “if P is provable, then P”? For a presentation of Peano arithmetic that charges for string abbreviations, we give a linear bound when each line of the supplied proof expands at most polynomially in the written length of the supplied proof. We give a general polynomial estimate and leave unrestricted strong MAIS-O10 open. A second theorem treats a single premise in which provability itself has a length limit. We apply it to a model of human intervention in AI services. Each incoming team must certify the availability of the next handover. Assuming consistency, for N slots and sufficiently large maximum tool-proof length n, the required certificate capacity has order N+n. One stored proof can be reused throughout the prescribed transfers. The model assumes an independent stop mechanism and bounds evidence length, not response time.",
+      "landing_page": "https://math-ai-safety-working-group-kl.github.io/quantitative-lob.html",
+      "pdf_url": "https://math-ai-safety-working-group-kl.github.io/quantitative-lob/quantitative-lob.pdf",
+      "source_url": "https://math-ai-safety-working-group-kl.github.io/quantitative-lob/quantitative-lob.tex",
+      "release_repository": "https://github.com/Math-AI-Safety-Working-Group-KL/Math-AI-Safety-Working-Group-KL.github.io/tree/main/quantitative-lob",
+      "theorem_index_url": "https://math-ai-safety-working-group-kl.github.io/quantitative-lob/theorems.json",
+      "dataset_organization": "https://huggingface.co/Math-AI-Safety-Working-Group-KL",
+      "drafted_by": "ChatGPT 6.3 Astra",
+      "human_curators": [
+        {
+          "name": "Yash Lodha",
+          "affiliation": "Purdue University"
+        },
+        {
+          "name": "Thomas Koberda",
+          "affiliation": "University of Virginia"
+        },
+        {
+          "name": "Arman Darbinyan",
+          "affiliation": "University of Southampton"
+        }
+      ],
+      "status": "AI-drafted, human-curated research; no formal verification claimed"
+    },
+    {
+      "id": "causal-audit",
+      "title": "Which report should a human check?",
+      "subtitle": "Learning the effect of an intervention from an AI forecaster",
+      "version": "1.0.1",
+      "date": "2026-12-29",
+      "topics": [
+        "Causal inference",
+        "Statistical decision theory",
+        "Human oversight"
+      ],
+      "problems": [
+        2,
+        35,
+        27,
+        25,
+        24,
+        23,
+        34
+      ],
+      "summary": "When can a human infer which intervention is better from a forecaster’s sampled decisions? Exact finite-query budgets, pooling, and a technical companion on causal-model recovery.",
+      "paperfile": "causal-audit/causal-audit.pdf",
+      "source": "causal-audit/causal-audit.tex",
+      "abstract": "We study causal decisions under the sampled-action experiment of MAIS-O2. For the review problem we prove an exact reduction to a one-parameter experiment at every finite query budget. It yields a sharp regret threshold for deciding whether to move the reviewer, matching lower bounds against arbitrary adaptive audits, and a distinction between minimizing mean loss and making a reliable choice. Under a one-point regret allowance and five percent reporting noise we prove that detecting gains of 5, 7, 10 and 21 percentage points at one percent error requires exactly 203, 37, 17 and 8 replies, respectively. Pooling two groups can make an undetectable gain detectable. At a seven-point target in our example, the pooled minimum is 37 replies while even 44,400 separate replies fail. We determine the detection boundary for any finite collection of groups and the order of the cost near it. A synthetic learning experiment separates the cost of training the forecaster from the cost of questioning it. The guarantees concern a specified intervention model. Applying them to a real workflow requires independent evidence about that model and the forecaster.",
+      "landing_page": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html",
+      "pdf_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit/causal-audit.pdf",
+      "source_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit/causal-audit.tex",
+      "release_repository": "https://github.com/Math-AI-Safety-Working-Group-KL/Math-AI-Safety-Working-Group-KL.github.io/tree/main/causal-audit",
+      "theorem_index_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit/theorems.json",
+      "dataset_organization": "https://huggingface.co/Math-AI-Safety-Working-Group-KL",
+      "drafted_by": "ChatGPT 6.3 Astra",
+      "human_curators": [
+        {
+          "name": "Yash Lodha",
+          "affiliation": "Purdue University"
+        },
+        {
+          "name": "Thomas Koberda",
+          "affiliation": "University of Virginia"
+        },
+        {
+          "name": "Arman Darbinyan",
+          "affiliation": "University of Southampton"
+        }
+      ],
+      "status": "AI-drafted, human-curated research; no formal verification claimed",
+      "technical_companion": {
+        "title": "Recovering causal graphs from sampled decisions",
+        "pdf_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit/technical/sampled-causal-recovery.pdf",
+        "source_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit/technical/sampled-causal-recovery.tex"
+      }
+    }
+  ]
+}

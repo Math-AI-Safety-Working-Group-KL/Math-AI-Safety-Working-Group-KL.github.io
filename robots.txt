@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://math-ai-safety-working-group-kl.github.io/sitemap.xml
