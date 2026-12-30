@@ -1,0 +1,86 @@
+{
+  "note": "Status in the cited research release, not official MAIS status.",
+  "problems": [
+    {
+      "id": "MAIS-O1",
+      "topic": "Quantitative bounded Löb",
+      "paper_id": "quantitative-lob",
+      "status_in_release": "Partial progress",
+      "scope": "Theorem I.1.1 gives a linear bound under polynomial expansion; I.14.1 gives a general polynomial estimate in calculus E. Optimal joint overhead remains open.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O1.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/quantitative-lob.html"
+    },
+    {
+      "id": "MAIS-O10",
+      "topic": "Polynomial overhead for Löb’s theorem",
+      "paper_id": "quantitative-lob",
+      "status_in_release": "Partial progress",
+      "scope": "Paper I, §14 proves polynomial overhead in its own specified calculus and stronger bounds under explicit restrictions. Unrestricted strong MAIS-O10 is open in this release; no transfer to every efficient calculus is claimed.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O10.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/quantitative-lob.html"
+    },
+    {
+      "id": "MAIS-O2",
+      "topic": "Recovering world-models from behavior",
+      "paper_id": "causal-audit",
+      "status_in_release": "Partial progress",
+      "scope": "Main article §16 and technical companion Theorems A, B and E: sharp rates for parity classes, and bounds under regularity assumptions for more general classes. Matching expected-loss rates in full generality remain open.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O2.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html"
+    },
+    {
+      "id": "MAIS-O35",
+      "topic": "Two-variable sampled causal recovery",
+      "paper_id": "causal-audit",
+      "status_in_release": "Partial progress",
+      "scope": "Technical companion Theorems C and D treat the full two-direction family under slice and margin assumptions and exclude an exact Shannon-capacity multiplier in a parity example. Arbitrary compact subloci and the optimal noise constant are not settled.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O35.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html"
+    },
+    {
+      "id": "MAIS-O27",
+      "topic": "Ambiguity and survival of causal edges",
+      "paper_id": "causal-audit",
+      "status_in_release": "Partial progress",
+      "scope": "Technical companion Theorem E computes ambiguity and the exact edge-survival threshold for the stated full parity class; not a general classification for arbitrary rewards.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O27.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html"
+    },
+    {
+      "id": "MAIS-O25",
+      "topic": "Exact policy queries",
+      "paper_id": "causal-audit",
+      "status_in_release": "Refinement and scope",
+      "scope": "Technical companion Theorem F refines known adaptive and nonadaptive orders using the packing number of the fixed model class. It credits prior results and does not claim all uniform threshold dependence.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O25.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html"
+    },
+    {
+      "id": "MAIS-O24",
+      "topic": "Explicit polynomial margins",
+      "paper_id": "causal-audit",
+      "status_in_release": "Obstruction",
+      "scope": "Technical companion Theorem G rules out simultaneous quantitative inverse and volume bounds uniform in utility under the stated conditions, even for two hidden bits. Variants with utility-dependent constants remain open.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O24.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html"
+    },
+    {
+      "id": "MAIS-O23",
+      "topic": "Identifiability of causal models",
+      "paper_id": "causal-audit",
+      "status_in_release": "Related criterion",
+      "scope": "Technical companion Theorem H gives an indirect-cause recovery criterion in a specified unrestricted model class; constrained subclasses can have different identifiability.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O23.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html"
+    },
+    {
+      "id": "MAIS-O34",
+      "topic": "Local identifiability",
+      "paper_id": "causal-audit",
+      "status_in_release": "Related criterion",
+      "scope": "Technical companion Theorem H and the pairwise compatibility tests address a different scope; local expansion and singular alternatives at each prescribed truth are not completely classified.",
+      "problem_url": "https://github.com/Math-for-AI-Safety/MAIS/blob/main/open-problems/MAIS-O34.md",
+      "paper_url": "https://math-ai-safety-working-group-kl.github.io/causal-audit.html"
+    }
+  ]
+}

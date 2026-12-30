@@ -1,0 +1,21 @@
+# Math AI Safety Working Group
+
+> Open mathematical AI safety research, drafted by AI and curated by human mathematicians. Consult complete proofs and release-specific hypotheses; no formal verification or independent peer review is claimed.
+
+## Research
+- [Quantitative Löb bounds and human control](https://math-ai-safety-working-group-kl.github.io/quantitative-lob.html): How much does applying Löb’s rule cost? Linear overhead under polynomial expansion, general polynomial overhead in the specified calculus, and an application to repeatable human intervention.
+- [PDF](https://math-ai-safety-working-group-kl.github.io/quantitative-lob/quantitative-lob.pdf)
+- [LaTeX](https://math-ai-safety-working-group-kl.github.io/quantitative-lob/quantitative-lob.tex)
+- [Theorem index](https://math-ai-safety-working-group-kl.github.io/quantitative-lob/theorems.json)
+- [Which report should a human check?](https://math-ai-safety-working-group-kl.github.io/causal-audit.html): When can a human infer which intervention is better from a forecaster’s sampled decisions? Exact finite-query budgets, pooling, and a technical companion on causal-model recovery.
+- [PDF](https://math-ai-safety-working-group-kl.github.io/causal-audit/causal-audit.pdf)
+- [LaTeX](https://math-ai-safety-working-group-kl.github.io/causal-audit/causal-audit.tex)
+- [Theorem index](https://math-ai-safety-working-group-kl.github.io/causal-audit/theorems.json)
+
+## Indices and provenance
+- [MAIS problem index](https://math-ai-safety-working-group-kl.github.io/problems.html)
+- [Paper catalogue](https://math-ai-safety-working-group-kl.github.io/papers.json)
+- [Problem JSON](https://math-ai-safety-working-group-kl.github.io/open-problems.json)
+- [Methodology](https://math-ai-safety-working-group-kl.github.io/methodology.html)
+- [Source repository](https://github.com/Math-AI-Safety-Working-Group-KL/Math-AI-Safety-Working-Group-KL.github.io)
+- [Hugging Face organization](https://huggingface.co/Math-AI-Safety-Working-Group-KL)
